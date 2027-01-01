@@ -151,7 +151,7 @@
 
     <script>
         const SHEET_URL = "https://script.google.com/macros/s/AKfycbwa7nORp0xyAFZ-8-eRktq9FIWaO7ilhMVPhiH83UG4pJUqT5MeD5dsjBoUmNHzd0ux6w/exec";
-        const STORAGE_KEY = "bimsara_stores_sync_v1";
+        const STORAGE_KEY = "bimsara_stores_sync_v2";
         const SALE_CATS = ["දෛනික විකුණුම්", "නය එකතු කිරීම්", "වෙනත් ආදායම්"];
         const EXPENSE_CATS = ["බඩු ගැනීම", "විදුලි බිල", "ප්‍රවාහන", "කඩේ කුලී", "වෙනත්"];
 
@@ -178,9 +178,8 @@
         function updateSyncUI() {
             const pending = transactions.filter(t => !t.synced).length;
             document.getElementById("pendingCount").textContent = pending;
-            const online = navigator.onLine;
             const badge = document.getElementById("netBadge");
-            badge.textContent = online ? "● Online" : "● Offline";
+            badge.textContent = navigator.onLine ? "● Online" : "● Offline";
         }
 
         function switchTab(id) {
@@ -226,7 +225,7 @@
         async function pushUnsynced() {
             if (!SHEET_URL.startsWith("https://")) return toast("SHEET_URL දාන්න");
             const unsynced = transactions.filter(t => !t.synced);
-            if (!unsynced.length) return;
+            if (!unsynced.length) return toast("Pending entries නැත");
             try {
                 await fetch(SHEET_URL, {
                     method: "POST",
