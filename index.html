@@ -10,621 +10,59 @@
     <title>BIMSARA STORES - ලාභ වාර්තා</title>
     <style>
         :root {
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --sale: #16a34a;
-            --sale-bg: #dcfce7;
-            --expense: #dc2626;
-            --expense-bg: #fee2e2;
-            --profit: #2563eb;
-            --profit-bg: #dbeafe;
-            --dark: #0f172a;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", Helvetica, Arial, sans-serif;
-            background-color: #cbd5e1;
-            color: var(--text);
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-        }
-
-        .app-shell {
-            width: 100%;
-            max-width: 448px;
-            background-color: var(--bg);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-            padding-bottom: 84px;
-        }
-
-        .app-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: white;
-            padding: 18px 20px 20px;
-            border-bottom-left-radius: 24px;
-            border-bottom-right-radius: 24px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-            position: sticky;
-            top: 0;
-            z-index: 20;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand-title {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            color: #38bdf8;
-        }
-
-        .brand-sub {
-            font-size: 12px;
-            color: #cbd5e1;
-            margin-top: 2px;
-        }
-
-        .offline-badge {
-            background: rgba(34, 197, 94, 0.2);
-            color: #86efac;
-            border: 1px solid rgba(134, 239, 172, 0.4);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .content {
-            padding: 16px;
-            flex: 1;
-        }
-
-        .tab-view {
-            display: none;
-            animation: fadeIn 0.2s ease-out;
-        }
-
-        .tab-view.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .card {
-            background: var(--card);
-            border-radius: 20px;
-            padding: 18px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-            border: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
-
-        .section-label {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--muted);
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .kpi-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .kpi-card {
-            border-radius: 18px;
-            padding: 14px;
-            border: 1px solid transparent;
-        }
-
-        .kpi-sale {
-            background: var(--sale-bg);
-            color: #14532d;
-            border-color: #bbf7d0;
-        }
-
-        .kpi-expense {
-            background: var(--expense-bg);
-            color: #7f1d1d;
-            border-color: #fecaca;
-        }
-
-        .kpi-profit {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            color: white;
-            border-radius: 20px;
-            padding: 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            box-shadow: 0 6px 16px rgba(30, 58, 138, 0.2);
-        }
-
-        .kpi-title {
-            font-size: 13px;
-            font-weight: 700;
-            opacity: 0.9;
-        }
-
-        .kpi-amount {
-            font-size: 20px;
-            font-weight: 800;
-            margin-top: 4px;
-        }
-
-        .kpi-profit .kpi-amount {
-            font-size: 26px;
-            margin-top: 0;
-            color: #60a5fa;
-        }
-
-        .kpi-profit.negative .kpi-amount {
-            color: #fca5a5;
-        }
-
-        .type-toggle {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .type-btn {
-            padding: 16px 12px;
-            border-radius: 16px;
-            border: 2px solid var(--border);
-            background: #f8fafc;
-            font-size: 16px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            text-align: center;
-            color: var(--muted);
-        }
-
-        .type-btn small {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .type-btn.sale-active {
-            background: var(--sale);
-            color: white;
-            border-color: #15803d;
-            box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
-        }
-
-        .type-btn.expense-active {
-            background: var(--expense);
-            color: white;
-            border-color: #b91c1c;
-            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3);
-        }
-
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: #334155;
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 14px 16px;
-            font-size: 18px;
-            font-weight: 700;
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            background: #f8fafc;
-            color: var(--text);
-            outline: none;
-            transition: border-color 0.15s;
-        }
-
-        .input-field:focus {
-            border-color: var(--profit);
-            background: white;
-        }
-
-        .amount-input {
-            font-size: 26px;
-            text-align: center;
-            letter-spacing: 0.5px;
-        }
-
-        .chip-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .chip {
-            padding: 8px 14px;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #334155;
-            cursor: pointer;
-        }
-
-        .chip.active {
-            background: var(--dark);
-            color: white;
-            border-color: var(--dark);
-        }
-
-        .btn-save {
-            width: 100%;
-            padding: 18px;
-            border: none;
-            border-radius: 16px;
-            background: var(--dark);
-            color: white;
-            font-size: 18px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
-            transition: transform 0.1s;
-        }
-
-        .btn-save:active {
-            transform: scale(0.98);
-        }
-
-        .btn-secondary {
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: white;
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-danger-outline {
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid #fecaca;
-            background: #fef2f2;
-            color: var(--expense);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .filter-pills {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            background: #e2e8f0;
-            padding: 5px;
-            border-radius: 16px;
-            margin-bottom: 16px;
-        }
-
-        .pill-btn {
-            padding: 10px 4px;
-            border: none;
-            background: transparent;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            color: #475569;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .pill-btn.active {
-            background: white;
-            color: var(--dark);
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
-        }
-
-        .chart-wrap {
-            width: 100%;
-            height: 240px;
-            position: relative;
-        }
-
-        canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .legend-row {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-top: 12px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .history-filter {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .date-group-header {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--muted);
-            margin: 14px 0 8px;
-            padding-left: 4px;
-        }
-
-        .tx-item {
-            background: white;
-            border-radius: 16px;
-            padding: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            border: 1px solid var(--border);
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-        }
-
-        .tx-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .tx-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: 800;
-        }
-
-        .tx-icon.sale {
-            background: var(--sale-bg);
-            color: var(--sale);
-        }
-
-        .tx-icon.expense {
-            background: var(--expense-bg);
-            color: var(--expense);
-        }
-
-        .tx-note {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .tx-date {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-
-        .tx-right {
-            text-align: right;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .tx-amount {
-            font-size: 16px;
-            font-weight: 800;
-        }
-
-        .tx-amount.sale { color: var(--sale); }
-        .tx-amount.expense { color: var(--expense); }
-
-        .btn-del {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: var(--expense);
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .action-row {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-        }
-
-        .action-row > button {
-            flex: 1;
-            white-space: nowrap;
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            max-width: 448px;
-            background: white;
-            border-top: 1px solid var(--border);
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            padding: 8px 6px 10px;
-            z-index: 30;
-            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
-        }
-
-        .nav-btn {
-            border: none;
-            background: transparent;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            padding: 6px;
-            border-radius: 14px;
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .nav-btn .icon {
-            font-size: 20px;
-            line-height: 1;
-        }
-
-        .nav-btn.active {
-            color: var(--profit);
-            background: var(--profit-bg);
-        }
-
-        .toast {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-20px);
-            background: #0f172a;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 700;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.25s ease;
-            z-index: 100;
-            white-space: nowrap;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.6);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 90;
-            padding: 20px;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal-box {
-            background: white;
-            width: 100%;
-            max-width: 340px;
-            border-radius: 24px;
-            padding: 22px;
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-        }
-
-        .modal-title {
-            font-size: 18px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .modal-msg {
-            font-size: 14px;
-            color: var(--muted);
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .modal-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .modal-btn {
-            padding: 12px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 800;
-            border: none;
-            cursor: pointer;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 36px 16px;
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 600;
-        }
+            --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+            --sale: #16a34a; --sale-bg: #dcfce7; --expense: #dc2626; --expense-bg: #fee2e2;
+            --profit: #2563eb; --profit-bg: #dbeafe; --dark: #0f172a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", Helvetica, Arial, sans-serif; background: #cbd5e1; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+        .app-shell { width: 100%; max-width: 448px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); padding-bottom: 84px; }
+        .app-header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 18px 20px 20px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; position: sticky; top: 0; z-index: 20; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .brand-title { font-size: 20px; font-weight: 800; color: #38bdf8; }
+        .brand-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+        .offline-badge { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.4); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .sync-bar { display: flex; gap: 8px; margin-top: 12px; }
+        .sync-btn { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .content { padding: 16px; flex: 1; }
+        .tab-view { display: none; }
+        .tab-view.active { display: block; }
+        .card { background: var(--card); border-radius: 20px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
+        .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .kpi-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .kpi-card { border-radius: 18px; padding: 14px; }
+        .kpi-sale { background: var(--sale-bg); color: #14532d; }
+        .kpi-expense { background: var(--expense-bg); color: #7f1d1d; }
+        .kpi-profit { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 20px; padding: 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .kpi-amount { font-size: 20px; font-weight: 800; margin-top: 4px; }
+        .kpi-profit .kpi-amount { font-size: 26px; margin-top: 0; color: #60a5fa; }
+        .kpi-profit.negative .kpi-amount { color: #fca5a5; }
+        .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .type-btn { padding: 16px 12px; border-radius: 16px; border: 2px solid var(--border); background: #f8fafc; font-size: 16px; font-weight: 800; cursor: pointer; color: var(--muted); }
+        .type-btn.sale-active { background: var(--sale); color: #fff; border-color: #15803d; }
+        .type-btn.expense-active { background: var(--expense); color: #fff; border-color: #b91c1c; }
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+        .input-field { width: 100%; padding: 14px 16px; font-size: 18px; font-weight: 700; border: 2px solid var(--border); border-radius: 14px; background: #f8fafc; }
+        .amount-input { font-size: 26px; text-align: center; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .chip { padding: 8px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .chip.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+        .btn-save { width: 100%; padding: 18px; border: none; border-radius: 16px; background: var(--dark); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; }
+        .filter-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #e2e8f0; padding: 5px; border-radius: 16px; margin-bottom: 16px; }
+        .pill-btn { padding: 10px 4px; border: none; background: transparent; border-radius: 12px; font-size: 12px; font-weight: 800; color: #475569; cursor: pointer; }
+        .pill-btn.active { background: #fff; color: var(--dark); }
+        .chart-wrap { width: 100%; height: 220px; }
+        canvas { width: 100%; height: 100%; display: block; }
+        .tx-item { background: #fff; border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border: 1px solid var(--border); }
+        .tx-amount.sale { color: var(--sale); font-weight: 800; }
+        .tx-amount.expense { color: var(--expense); font-weight: 800; }
+        .btn-secondary { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 12px; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 448px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 6px 10px; z-index: 30; }
+        .nav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 14px; color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; }
+        .nav-btn.active { color: var(--profit); background: var(--profit-bg); }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; }
+        .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
@@ -633,624 +71,273 @@
             <div class="header-top">
                 <div>
                     <div class="brand-title">BIMSARA STORES</div>
-                    <div class="brand-sub">ලාභ වාර්තා (Profit Tracker)</div>
+                    <div class="brand-sub" id="syncMeta">Offline-First + Sheet Sync</div>
                 </div>
-                <div class="offline-badge" id="offlineBadge">● Offline Ready</div>
+                <div class="offline-badge" id="netBadge">● Offline</div>
+            </div>
+            <div class="sync-bar">
+                <button type="button" class="sync-btn" onclick="pushUnsynced()">⬆ Sync Now (<span id="pendingCount">0</span>)</button>
+                <button type="button" class="sync-btn" onclick="pullFromSheet()">⬇ Pull Sheet</button>
             </div>
         </header>
 
         <main class="content">
             <section id="tab-home" class="tab-view active">
-                <div class="section-label">
-                    <span>අද සාරාංශය (Today's Summary)</span>
-                    <span id="todayDateLabel"></span>
-                </div>
-
+                <div class="section-label"><span>අද සාරාංශය</span><span id="todayDateLabel"></span></div>
                 <div class="kpi-grid-2">
-                    <div class="kpi-card kpi-sale">
-                        <div class="kpi-title">අද ආදායම (Sales)</div>
-                        <div class="kpi-amount" id="homeTodaySales">Rs. 0</div>
-                    </div>
-                    <div class="kpi-card kpi-expense">
-                        <div class="kpi-title">අද වියදම (Expense)</div>
-                        <div class="kpi-amount" id="homeTodayExpenses">Rs. 0</div>
-                    </div>
+                    <div class="kpi-card kpi-sale"><div>අද ආදායම</div><div class="kpi-amount" id="homeTodaySales">Rs. 0</div></div>
+                    <div class="kpi-card kpi-expense"><div>අද වියදම</div><div class="kpi-amount" id="homeTodayExpenses">Rs. 0</div></div>
                 </div>
-
                 <div class="kpi-profit" id="homeProfitCard">
-                    <div>
-                        <div class="kpi-title">අද ශුද්ධ ලාභය (Net Profit)</div>
-                        <div style="font-size: 12px; opacity: 0.75; margin-top: 2px;">ආදායම - වියදම</div>
-                    </div>
+                    <div><div>අද ශුද්ධ ලාභය</div><small style="opacity:.75">ආදායම - වියදම</small></div>
                     <div class="kpi-amount" id="homeTodayProfit">Rs. 0</div>
                 </div>
-
                 <div class="card">
-                    <div class="section-label" style="color: var(--text); font-size: 16px;">
-                        <span>අලුත් සටහනක් (Add Entry)</span>
-                    </div>
-
                     <div class="type-toggle">
-                        <button type="button" id="btnTypeSale" class="type-btn sale-active" onclick="selectTxType('sale')">
-                            + ආදායම
-                            <small>(Sale / Income)</small>
-                        </button>
-                        <button type="button" id="btnTypeExpense" class="type-btn" onclick="selectTxType('expense')">
-                            − වියදම
-                            <small>(Expense)</small>
-                        </button>
+                        <button type="button" id="btnTypeSale" class="type-btn sale-active" onclick="selectTxType('sale')">+ ආදායම</button>
+                        <button type="button" id="btnTypeExpense" class="type-btn" onclick="selectTxType('expense')">− වියදම</button>
                     </div>
-
                     <form id="txForm">
                         <div class="form-group">
-                            <label class="form-label" for="txAmount">මුදල (Amount - Rs.)</label>
-                            <input type="number" id="txAmount" class="input-field amount-input" placeholder="0" min="1" step="any" inputmode="decimal" required>
+                            <label class="form-label" for="txAmount">මුදල (Rs.)</label>
+                            <input type="number" id="txAmount" class="input-field amount-input" placeholder="0" min="1" step="any" required>
                         </div>
-
                         <div class="form-group">
-                            <label class="form-label" for="txDate">දිනය (Date)</label>
+                            <label class="form-label" for="txDate">දිනය</label>
                             <input type="date" id="txDate" class="input-field" required>
                         </div>
-
                         <div class="form-group">
-                            <label class="form-label">විස්තරය / වර්ගය (Category / Note)</label>
+                            <label class="form-label">විස්තරය</label>
                             <div id="categoryChips" class="chip-row"></div>
-                            <input type="text" id="txNote" class="input-field" style="font-size: 15px; font-weight: 600;" placeholder="කෙටි සටහනක් (අවශ්‍ය නම් පමණක්)">
+                            <input type="text" id="txNote" class="input-field" style="font-size:15px">
                         </div>
-
-                        <button type="submit" id="btnSaveTx" class="btn-save">✓ සටහන සුරකින්න (Save)</button>
+                        <button type="submit" class="btn-save">✓ සුරකින්න</button>
                     </form>
                 </div>
             </section>
 
             <section id="tab-reports" class="tab-view">
                 <div class="filter-pills">
-                    <button class="pill-btn active" data-tf="daily" onclick="setTimeframe('daily')">දෛනික<br>(Daily)</button>
-                    <button class="pill-btn" data-tf="weekly" onclick="setTimeframe('weekly')">සතිපතා<br>(Weekly)</button>
-                    <button class="pill-btn" data-tf="monthly" onclick="setTimeframe('monthly')">මාසික<br>(Monthly)</button>
-                    <button class="pill-btn" data-tf="yearly" onclick="setTimeframe('yearly')">වාර්ෂික<br>(Yearly)</button>
+                    <button class="pill-btn active" data-tf="daily" onclick="setTimeframe('daily')">දෛනික</button>
+                    <button class="pill-btn" data-tf="weekly" onclick="setTimeframe('weekly')">සතිපතා</button>
+                    <button class="pill-btn" data-tf="monthly" onclick="setTimeframe('monthly')">මාසික</button>
+                    <button class="pill-btn" data-tf="yearly" onclick="setTimeframe('yearly')">වාර්ෂික</button>
                 </div>
-
                 <div class="kpi-grid-2">
-                    <div class="kpi-card kpi-sale">
-                        <div class="kpi-title">මුළු ආදායම (Sales)</div>
-                        <div class="kpi-amount" id="repTotalSales">Rs. 0</div>
-                    </div>
-                    <div class="kpi-card kpi-expense">
-                        <div class="kpi-title">මුළු වියදම (Expense)</div>
-                        <div class="kpi-amount" id="repTotalExpenses">Rs. 0</div>
-                    </div>
+                    <div class="kpi-card kpi-sale"><div>ආදායම</div><div class="kpi-amount" id="repTotalSales">Rs. 0</div></div>
+                    <div class="kpi-card kpi-expense"><div>වියදම</div><div class="kpi-amount" id="repTotalExpenses">Rs. 0</div></div>
                 </div>
-
                 <div class="kpi-profit" id="repProfitCard">
-                    <div>
-                        <div class="kpi-title" id="repProfitLabel">ශුද්ධ ලාභය (Net Profit)</div>
-                        <div style="font-size: 12px; opacity: 0.75; margin-top: 2px;" id="repRangeSubtitle"></div>
-                    </div>
+                    <div>ශුද්ධ ලාභය</div>
                     <div class="kpi-amount" id="repNetProfit">Rs. 0</div>
                 </div>
-
-                <div class="card">
-                    <div class="section-label">
-                        <span>ප්‍රස්තාරය (Sales / Expense / Profit)</span>
-                    </div>
-                    <div class="chart-wrap">
-                        <canvas id="trendChart"></canvas>
-                    </div>
-                    <div class="legend-row">
-                        <div class="legend-item"><span class="dot" style="background: #16a34a;"></span>ආදායම</div>
-                        <div class="legend-item"><span class="dot" style="background: #dc2626;"></span>වියදම</div>
-                        <div class="legend-item"><span class="dot" style="background: #2563eb;"></span>ලාභය</div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="section-label">
-                        <span>කාල සීමා විස්තරය (Breakdown)</span>
-                    </div>
-                    <div id="reportBreakdown"></div>
-                </div>
+                <div class="card"><div class="chart-wrap"><canvas id="trendChart"></canvas></div></div>
             </section>
 
             <section id="tab-history" class="tab-view">
-                <div class="action-row">
-                    <button type="button" class="btn-secondary" onclick="exportCSV()">⬇ Backup CSV</button>
-                    <button type="button" class="btn-danger-outline" onclick="confirmClearAll()">🗑 සියල්ල මකන්න</button>
-                </div>
-
-                <div class="history-filter">
-                    <button type="button" class="chip active" data-hf="all" onclick="setHistoryFilter('all')" style="text-align:center;">සියල්ල (All)</button>
-                    <button type="button" class="chip" data-hf="sale" onclick="setHistoryFilter('sale')" style="text-align:center;">ආදායම (Sale)</button>
-                    <button type="button" class="chip" data-hf="expense" onclick="setHistoryFilter('expense')" style="text-align:center;">වියදම (Exp)</button>
-                </div>
-
+                <button type="button" class="btn-secondary" onclick="exportCSV()">⬇ Backup CSV</button>
                 <div id="historyList"></div>
             </section>
         </main>
 
         <nav class="bottom-nav">
-            <button type="button" class="nav-btn active" data-tab="tab-home" onclick="switchTab('tab-home')">
-                <span class="icon">🏠</span>
-                <span>මුල් පිටුව</span>
-            </button>
-            <button type="button" class="nav-btn" data-tab="tab-reports" onclick="switchTab('tab-reports')">
-                <span class="icon">📈</span>
-                <span>වාර්තා</span>
-            </button>
-            <button type="button" class="nav-btn" data-tab="tab-history" onclick="switchTab('tab-history')">
-                <span class="icon">📋</span>
-                <span>ඉතිහාසය</span>
-            </button>
+            <button type="button" class="nav-btn active" data-tab="tab-home" onclick="switchTab('tab-home')"><span>🏠</span><span>මුල් පිටුව</span></button>
+            <button type="button" class="nav-btn" data-tab="tab-reports" onclick="switchTab('tab-reports')"><span>📈</span><span>වාර්තා</span></button>
+            <button type="button" class="nav-btn" data-tab="tab-history" onclick="switchTab('tab-history')"><span>📋</span><span>ඉතිහාසය</span></button>
         </nav>
     </div>
 
-    <div id="toast" class="toast">සුරකින ලදී!</div>
-
-    <div id="confirmModal" class="modal-backdrop">
-        <div class="modal-box">
-            <div class="modal-title" id="modalTitle">තහවුරු කරන්න</div>
-            <div class="modal-msg" id="modalMsg">ඔබට මෙය මැකීමට අවශ්‍යද?</div>
-            <div class="modal-actions">
-                <button type="button" class="modal-btn" style="background: #e2e8f0; color: #0f172a;" onclick="closeModal()">එපා (Cancel)</button>
-                <button type="button" class="modal-btn" style="background: #dc2626; color: white;" id="modalConfirmBtn">ඔව් (Delete)</button>
-            </div>
-        </div>
-    </div>
+    <div id="toast" class="toast"></div>
 
     <script>
-        const STORAGE_KEY = 'bimsara_stores_profit_tracker_v1';
-        const SALE_CATS = ['දෛනික විකුණුම්', 'නය එකතු කිරීම්', 'වෙනත් ආදායම්'];
-        const EXPENSE_CATS = ['බඩු ගැනීම', 'විදුලි බිල', 'ප්‍රවාහන', 'කඩේ කුලී', 'වෙනත්'];
+        const SHEET_URL = "https://script.google.com/macros/s/AKfycbwa7nORp0xyAFZ-8-eRktq9FIWaO7ilhMVPhiH83UG4pJUqT5MeD5dsjBoUmNHzd0ux6w/exec";
+        const STORAGE_KEY = "bimsara_stores_sync_v1";
+        const SALE_CATS = ["දෛනික විකුණුම්", "නය එකතු කිරීම්", "වෙනත් ආදායම්"];
+        const EXPENSE_CATS = ["බඩු ගැනීම", "විදුලි බිල", "ප්‍රවාහන", "කඩේ කුලී", "වෙනත්"];
 
         let transactions = [];
-        let currentType = 'sale';
-        let currentTimeframe = 'daily';
-        let currentHistoryFilter = 'all';
-        let pendingConfirmAction = null;
+        let currentType = "sale";
+        let currentTimeframe = "daily";
 
-        function getLocalDateStr(dateObj = new Date()) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+        const toast = msg => {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 2200);
+        };
+
+        const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+        const fmt = n => (n < 0 ? "-Rs. " : "Rs. ") + Math.round(Math.abs(n)).toLocaleString("en-US");
+
+        function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); updateSyncUI(); }
+        function loadLocal() {
+            try { const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); transactions = Array.isArray(r) ? r : []; }
+            catch { transactions = []; }
         }
 
-        function formatRs(num) {
-            const abs = Math.abs(Math.round(num));
-            const formatted = abs.toLocaleString('en-US');
-            return (num < 0 ? '-Rs. ' : 'Rs. ') + formatted;
+        function updateSyncUI() {
+            const pending = transactions.filter(t => !t.synced).length;
+            document.getElementById("pendingCount").textContent = pending;
+            const online = navigator.onLine;
+            const badge = document.getElementById("netBadge");
+            badge.textContent = online ? "● Online" : "● Offline";
         }
 
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2200);
-        }
-
-        function openConfirmModal(title, msg, onConfirm) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalMsg').textContent = msg;
-            pendingConfirmAction = onConfirm;
-            document.getElementById('confirmModal').classList.add('open');
-        }
-
-        function closeModal() {
-            document.getElementById('confirmModal').classList.remove('open');
-            pendingConfirmAction = null;
-        }
-
-        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
-            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
-            closeModal();
-        });
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-            } catch (e) {
-                showToast('Storage error!');
-            }
-        }
-
-        function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        transactions = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                transactions = [];
-            }
-
-            const today = new Date();
-            const samples = [];
-            const dayOffsets = [6, 5, 4, 3, 2, 1, 0];
-            const salesArr = [14500, 18200, 12900, 21000, 16800, 24500, 19300];
-            const expArr = [8200, 6500, 4800, 11200, 5400, 9600, 7200];
-            const expCats = ['බඩු ගැනීම', 'ප්‍රවාහන', 'විදුලි බිල', 'බඩු ගැනීම', 'වෙනත්', 'බඩු ගැනීම', 'බඩු ගැනීම'];
-
-            dayOffsets.forEach((offset, idx) => {
-                const d = new Date(today);
-                d.setDate(today.getDate() - offset);
-                const dateStr = getLocalDateStr(d);
-                samples.push({ id: Date.now() - (offset * 2000) - 1, type: 'sale', amount: salesArr[idx], date: dateStr, note: 'දෛනික විකුණුම්' });
-                samples.push({ id: Date.now() - (offset * 2000) - 2, type: 'expense', amount: expArr[idx], date: dateStr, note: expCats[idx] });
-            });
-
-            transactions = samples;
-            saveData();
-        }
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
-
-            if (tabId === 'tab-home') renderHomeSummary();
-            if (tabId === 'tab-reports') renderReports();
-            if (tabId === 'tab-history') renderHistory();
+        function switchTab(id) {
+            document.querySelectorAll(".tab-view").forEach(s => s.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+            if (id === "tab-home") renderHome();
+            if (id === "tab-reports") renderReports();
+            if (id === "tab-history") renderHistory();
         }
 
         function selectTxType(type) {
             currentType = type;
-            document.getElementById('btnTypeSale').className = 'type-btn' + (type === 'sale' ? ' sale-active' : '');
-            document.getElementById('btnTypeExpense').className = 'type-btn' + (type === 'expense' ? ' expense-active' : '');
-            renderCategoryChips();
+            document.getElementById("btnTypeSale").className = "type-btn" + (type === "sale" ? " sale-active" : "");
+            document.getElementById("btnTypeExpense").className = "type-btn" + (type === "expense" ? " expense-active" : "");
+            const cats = type === "sale" ? SALE_CATS : EXPENSE_CATS;
+            const el = document.getElementById("categoryChips");
+            el.innerHTML = cats.map((c, i) => `<button type="button" class="chip ${i===0?"active":""}" onclick="pickCat('${c}',this)">${c}</button>`).join("");
+            document.getElementById("txNote").value = cats[0];
         }
 
-        function renderCategoryChips() {
-            const cats = currentType === 'sale' ? SALE_CATS : EXPENSE_CATS;
-            const container = document.getElementById('categoryChips');
-            container.innerHTML = cats.map(cat => `<button type="button" class="chip" onclick="pickCategory('${cat}', this)">${cat}</button>`).join('');
-            document.getElementById('txNote').value = cats[0];
-            if (container.firstChild) container.firstChild.classList.add('active');
+        function pickCat(c, btn) {
+            document.querySelectorAll("#categoryChips .chip").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("txNote").value = c;
         }
 
-        function pickCategory(cat, el) {
-            document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
-            el.classList.add('active');
-            document.getElementById('txNote').value = cat;
-        }
-
-        document.getElementById('txForm').addEventListener('submit', (e) => {
+        document.getElementById("txForm").addEventListener("submit", e => {
             e.preventDefault();
-            const amount = parseFloat(document.getElementById('txAmount').value);
-            const date = document.getElementById('txDate').value;
-            const note = document.getElementById('txNote').value.trim() || (currentType === 'sale' ? 'දෛනික විකුණුම්' : 'වියදම');
+            const amount = Number(document.getElementById("txAmount").value);
+            const date = document.getElementById("txDate").value || localDate();
+            const note = document.getElementById("txNote").value.trim() || (currentType === "sale" ? "විකුණුම්" : "වියදම");
+            if (!amount || amount <= 0) return;
 
-            if (!amount || amount <= 0) {
-                showToast('කරුණාකර නිවැරදි මුදලක් දාන්න!');
-                return;
-            }
-
-            transactions.push({ id: Date.now(), type: currentType, amount, date, note });
-            saveData();
-            document.getElementById('txAmount').value = '';
-            showToast(currentType === 'sale' ? '✓ ආදායම සුරකින ලදී!' : '✓ වියදම සුරකින ලදී!');
-            renderHomeSummary();
+            transactions.push({ id: Date.now(), date, type: currentType, amount, note, synced: false });
+            saveLocal();
+            document.getElementById("txAmount").value = "";
+            toast("✓ Offline save වුණා");
+            renderHome();
+            if (navigator.onLine) pushUnsynced();
         });
 
-        function renderHomeSummary() {
-            const todayStr = getLocalDateStr();
-            document.getElementById('todayDateLabel').textContent = todayStr;
+        async function pushUnsynced() {
+            if (!SHEET_URL.startsWith("https://")) return toast("SHEET_URL දාන්න");
+            const unsynced = transactions.filter(t => !t.synced);
+            if (!unsynced.length) return;
+            try {
+                await fetch(SHEET_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(unsynced)
+                });
+                const ids = new Set(unsynced.map(x => x.id));
+                transactions = transactions.map(t => ids.has(t.id) ? { ...t, synced: true } : t);
+                saveLocal();
+                document.getElementById("syncMeta").textContent = "Synced: " + new Date().toLocaleTimeString().slice(0,5);
+                toast("✓ Sheet එකට upload වුණා");
+            } catch {
+                toast("Upload fail වුණා");
+            }
+        }
 
-            let sales = 0, expenses = 0;
-            transactions.forEach(tx => {
-                if (tx.date === todayStr) {
-                    if (tx.type === 'sale') sales += tx.amount;
-                    else expenses += tx.amount;
-                }
-            });
-            const profit = sales - expenses;
+        async function pullFromSheet() {
+            if (!SHEET_URL.startsWith("https://")) return toast("SHEET_URL දාන්න");
+            try {
+                const res = await fetch(SHEET_URL);
+                const remote = await res.json();
+                if (!Array.isArray(remote)) return;
+                const map = new Map(transactions.map(t => [String(t.id), { ...t, synced: true }]));
+                remote.forEach(r => map.set(String(r.id), { ...r, synced: true }));
+                transactions = Array.from(map.values());
+                saveLocal();
+                renderHome(); renderReports(); renderHistory();
+                toast("✓ Sheet data load වුණා");
+            } catch {
+                toast("Pull fail වුණා");
+            }
+        }
 
-            document.getElementById('homeTodaySales').textContent = formatRs(sales);
-            document.getElementById('homeTodayExpenses').textContent = formatRs(expenses);
-            document.getElementById('homeTodayProfit').textContent = formatRs(profit);
-            document.getElementById('homeProfitCard').classList.toggle('negative', profit < 0);
+        function renderHome() {
+            const td = localDate();
+            document.getElementById("todayDateLabel").textContent = td;
+            const todayRows = transactions.filter(t => t.date === td);
+            const s = todayRows.filter(t => t.type === "sale").reduce((a,b)=>a+b.amount,0);
+            const e = todayRows.filter(t => t.type === "expense").reduce((a,b)=>a+b.amount,0);
+            document.getElementById("homeTodaySales").textContent = fmt(s);
+            document.getElementById("homeTodayExpenses").textContent = fmt(e);
+            document.getElementById("homeTodayProfit").textContent = fmt(s - e);
+            document.getElementById("homeProfitCard").classList.toggle("negative", s - e < 0);
         }
 
         function setTimeframe(tf) {
             currentTimeframe = tf;
-            document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tf === tf));
+            document.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b.dataset.tf === tf));
             renderReports();
         }
 
-        function buildSeriesData(tf) {
-            const today = new Date();
-            const buckets = [];
-
-            if (tf === 'daily') {
-                for (let i = 6; i >= 0; i--) {
-                    const d = new Date(today);
-                    d.setDate(today.getDate() - i);
-                    const key = getLocalDateStr(d);
-                    buckets.push({ key, label: `${d.getMonth() + 1}/${d.getDate()}`, fullLabel: key, sales: 0, expenses: 0 });
-                }
-                transactions.forEach(tx => {
-                    const b = buckets.find(x => x.key === tx.date);
-                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
-                });
-            } else if (tf === 'weekly') {
-                for (let w = 3; w >= 0; w--) {
-                    const end = new Date(today);
-                    end.setDate(today.getDate() - w * 7);
-                    const start = new Date(end);
-                    start.setDate(end.getDate() - 6);
-                    buckets.push({
-                        startStr: getLocalDateStr(start),
-                        endStr: getLocalDateStr(end),
-                        label: `සතිය ${4 - w}`,
-                        fullLabel: `${getLocalDateStr(start)} → ${getLocalDateStr(end)}`,
-                        sales: 0,
-                        expenses: 0
-                    });
-                }
-                transactions.forEach(tx => {
-                    const b = buckets.find(x => tx.date >= x.startStr && tx.date <= x.endStr);
-                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
-                });
-            } else if (tf === 'monthly') {
-                const shortNames = ['ජන', 'පෙබ', 'මාර්', 'අප්‍රේ', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝ', 'සැප්', 'ඔක්', 'නොවැ', 'දෙසැ'];
-                for (let m = 5; m >= 0; m--) {
-                    const d = new Date(today.getFullYear(), today.getMonth() - m, 1);
-                    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    buckets.push({ key: ym, label: shortNames[d.getMonth()], fullLabel: `${d.getFullYear()} ${shortNames[d.getMonth()]}`, sales: 0, expenses: 0 });
-                }
-                transactions.forEach(tx => {
-                    const b = buckets.find(x => x.key === tx.date.slice(0, 7));
-                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
-                });
-            } else {
-                for (let y = 2; y >= 0; y--) {
-                    const yr = String(today.getFullYear() - y);
-                    buckets.push({ key: yr, label: yr, fullLabel: `${yr} වර්ෂය`, sales: 0, expenses: 0 });
-                }
-                transactions.forEach(tx => {
-                    const b = buckets.find(x => x.key === tx.date.slice(0, 4));
-                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
-                });
-            }
-
-            return buckets.map(b => ({ ...b, profit: b.sales - b.expenses }));
-        }
-
         function renderReports() {
-            const data = buildSeriesData(currentTimeframe);
-            const totalSales = data.reduce((s, d) => s + d.sales, 0);
-            const totalExpenses = data.reduce((s, d) => s + d.expenses, 0);
-            const netProfit = totalSales - totalExpenses;
-
-            const labels = {
-                daily: 'පසුගිය දින 7 (Last 7 Days)',
-                weekly: 'පසුගිය සති 4 (Last 4 Weeks)',
-                monthly: 'පසුගිය මාස 6 (Last 6 Months)',
-                yearly: 'පසුගිය වසර 3 (Last 3 Years)'
-            };
-
-            document.getElementById('repRangeSubtitle').textContent = labels[currentTimeframe];
-            document.getElementById('repTotalSales').textContent = formatRs(totalSales);
-            document.getElementById('repTotalExpenses').textContent = formatRs(totalExpenses);
-            document.getElementById('repNetProfit').textContent = formatRs(netProfit);
-            document.getElementById('repProfitCard').classList.toggle('negative', netProfit < 0);
-
-            drawLineChart(data);
-
-            document.getElementById('reportBreakdown').innerHTML = [...data].reverse().map(item => `
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9;">
-                    <div>
-                        <div style="font-size:14px; font-weight:700;">${item.fullLabel}</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:2px;">
-                            <span style="color:#16a34a;">+${Math.round(item.sales).toLocaleString()}</span> ·
-                            <span style="color:#dc2626;">-${Math.round(item.expenses).toLocaleString()}</span>
-                        </div>
-                    </div>
-                    <div style="font-size:15px; font-weight:800; color:${item.profit >= 0 ? '#2563eb' : '#dc2626'};">
-                        ${formatRs(item.profit)}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function drawLineChart(data) {
-            const canvas = document.getElementById('trendChart');
-            const wrap = canvas.parentElement;
-            const dpr = window.devicePixelRatio || 1;
-            const width = wrap.clientWidth || 340;
-            const height = wrap.clientHeight || 240;
-
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, width, height);
-
-            const padL = 48, padR = 14, padT = 16, padB = 28;
-            const chartW = width - padL - padR;
-            const chartH = height - padT - padB;
-
-            const allVals = data.flatMap(d => [d.sales, d.expenses, d.profit, 0]);
-            const maxVal = Math.max(...allVals, 1000);
-            const minVal = Math.min(...allVals, 0);
-            const range = maxVal - minVal || 1;
-
-            const getX = (i) => data.length <= 1 ? padL + chartW / 2 : padL + (i / (data.length - 1)) * chartW;
-            const getY = (val) => padT + chartH - ((val - minVal) / range) * chartH;
-
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 1;
-            ctx.fillStyle = '#64748b';
-            ctx.font = '600 10px -apple-system, sans-serif';
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'middle';
-
-            for (let s = 0; s <= 4; s++) {
-                const v = minVal + (range * s) / 4;
-                const y = getY(v);
-                ctx.beginPath();
-                ctx.moveTo(padL, y);
-                ctx.lineTo(width - padR, y);
-                ctx.stroke();
-                const labelTxt = Math.abs(v) >= 1000 ? (v / 1000).toFixed(0) + 'k' : Math.round(v).toString();
-                ctx.fillText(labelTxt, padL - 6, y);
+            const now = new Date();
+            const buckets = [];
+            if (currentTimeframe === "daily") {
+                for (let i=6; i>=0; i--) { const d=new Date(now); d.setDate(now.getDate()-i); const k=localDate(d); buckets.push({label:k.slice(5), m:t=>t.date===k, s:0, e:0}); }
+            } else if (currentTimeframe === "weekly") {
+                for (let w=3; w>=0; w--) { const end=new Date(now); end.setDate(now.getDate()-w*7); const start=new Date(end); start.setDate(end.getDate()-6); const s=localDate(start), e=localDate(end); buckets.push({label:`S${4-w}`, m:t=>t.date>=s&&t.date<=e, s:0, e:0}); }
+            } else if (currentTimeframe === "monthly") {
+                for (let m=5; m>=0; m--) { const d=new Date(now.getFullYear(), now.getMonth()-m, 1); const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; buckets.push({label:k.slice(2), m:t=>(t.date||"").startsWith(k), s:0, e:0}); }
+            } else {
+                const y0=now.getFullYear(); for (let y=y0-2; y<=y0; y++) buckets.push({label:String(y), m:t=>(t.date||"").startsWith(String(y)), s:0, e:0});
             }
+            transactions.forEach(t => { const b=buckets.find(x=>x.m(t)); if(b){ if(t.type==="sale") b.s+=t.amount; else b.e+=t.amount; } });
+            const ts = buckets.reduce((a,b)=>a+b.s,0), te = buckets.reduce((a,b)=>a+b.e,0);
+            document.getElementById("repTotalSales").textContent = fmt(ts);
+            document.getElementById("repTotalExpenses").textContent = fmt(te);
+            document.getElementById("repNetProfit").textContent = fmt(ts - te);
+            document.getElementById("repProfitCard").classList.toggle("negative", ts - te < 0);
 
-            if (minVal < 0) {
-                ctx.strokeStyle = '#94a3b8';
-                ctx.beginPath();
-                ctx.moveTo(padL, getY(0));
-                ctx.lineTo(width - padR, getY(0));
-                ctx.stroke();
-            }
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'top';
-            ctx.fillStyle = '#475569';
-            data.forEach((d, i) => ctx.fillText(d.label, getX(i), height - padB + 8));
-
-            function plotSeries(values, color) {
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 3;
-                ctx.lineJoin = 'round';
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                values.forEach((v, i) => {
-                    const x = getX(i), y = getY(v);
-                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                });
-                ctx.stroke();
-
-                values.forEach((v, i) => {
-                    const x = getX(i), y = getY(v);
-                    ctx.fillStyle = 'white';
-                    ctx.beginPath();
-                    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = 2.5;
-                    ctx.stroke();
-                });
-            }
-
-            plotSeries(data.map(d => d.sales), '#16a34a');
-            plotSeries(data.map(d => d.expenses), '#dc2626');
-            plotSeries(data.map(d => d.profit), '#2563eb');
-        }
-
-        function setHistoryFilter(filter) {
-            currentHistoryFilter = filter;
-            document.querySelectorAll('.history-filter .chip').forEach(c => c.classList.toggle('active', c.dataset.hf === filter));
-            renderHistory();
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            const c = document.getElementById("trendChart"), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+            c.width = Math.max(1, r.width*dpr); c.height = Math.max(1, r.height*dpr);
+            const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
+            const w = r.width, h = r.height; ctx.clearRect(0,0,w,h);
+            const vals = buckets.flatMap(b=>[b.s,b.e,b.s-b.e]);
+            const maxV = Math.max(100,...vals), minV = Math.min(0,...vals), span = Math.max(1,maxV-minV);
+            const x = i => 10 + (buckets.length===1 ? (w-20)/2 : (i/(buckets.length-1))*(w-20));
+            const y = v => 12 + (1-(v-minV)/span)*(h-34);
+            const line = (fn, col) => { ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.beginPath(); buckets.forEach((b,i)=>i?ctx.lineTo(x(i),y(fn(b))):ctx.moveTo(x(i),y(fn(b)))); ctx.stroke(); };
+            line(b=>b.s,"#16a34a"); line(b=>b.e,"#dc2626"); line(b=>b.s-b.e,"#2563eb");
+            ctx.fillStyle="#64748b"; ctx.font="11px sans-serif"; ctx.textAlign="center";
+            buckets.forEach((b,i)=>ctx.fillText(b.label,x(i),h-6));
         }
 
         function renderHistory() {
-            const container = document.getElementById('historyList');
-            let list = [...transactions].sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : b.id - a.id);
-            if (currentHistoryFilter !== 'all') list = list.filter(tx => tx.type === currentHistoryFilter);
-
-            if (list.length === 0) {
-                container.innerHTML = `<div class="empty-state card">සටහන් කිසිවක් නැත.<br>(No transactions found)</div>`;
-                return;
-            }
-
-            const grouped = {};
-            list.forEach(tx => {
-                if (!grouped[tx.date]) grouped[tx.date] = [];
-                grouped[tx.date].push(tx);
-            });
-
-            const todayStr = getLocalDateStr();
-            container.innerHTML = Object.keys(grouped).map(date => {
-                const heading = date === todayStr ? `අද (${date})` : date;
-                const itemsHtml = grouped[date].map(tx => `
-                    <div class="tx-item">
-                        <div class="tx-left">
-                            <div class="tx-icon ${tx.type}">${tx.type === 'sale' ? '+' : '−'}</div>
-                            <div>
-                                <div class="tx-note">${escapeHtml(tx.note)}</div>
-                                <div class="tx-date">${tx.type === 'sale' ? 'ආදායම (Sale)' : 'වියදම (Expense)'}</div>
-                            </div>
-                        </div>
-                        <div class="tx-right">
-                            <div class="tx-amount ${tx.type}">${tx.type === 'sale' ? '+' : '−'} ${formatRs(tx.amount)}</div>
-                            <button type="button" class="btn-del" aria-label="Delete" onclick="confirmDeleteTx(${tx.id})">✕</button>
-                        </div>
-                    </div>
-                `).join('');
-                return `<div class="date-group-header">${heading}</div>${itemsHtml}`;
-            }).join('');
-        }
-
-        function confirmDeleteTx(id) {
-            openConfirmModal('සටහන මකන්නද?', 'මෙම සටහන ඉතිහාසයෙන් සම්පූර්ණයෙන්ම ඉවත් වනු ඇත.', () => {
-                transactions = transactions.filter(t => t.id !== id);
-                saveData();
-                renderHistory();
-                renderHomeSummary();
-                showToast('සටහන මකා දමන ලදී!');
-            });
-        }
-
-        function confirmClearAll() {
-            openConfirmModal('සියල්ල මකන්නද?', 'සියලුම සටහන් මැකී යයි. පළමුව Backup CSV ලබාගන්න.', () => {
-                transactions = [];
-                saveData();
-                renderHistory();
-                renderHomeSummary();
-                showToast('සියලු සටහන් මකා දමන ලදී!');
-            });
+            const list = [...transactions].sort((a,b)=>b.id-a.id).slice(0,40);
+            document.getElementById("historyList").innerHTML = list.map(t => `
+                <div class="tx-item">
+                    <div><strong>${t.note}</strong><div style="font-size:12px;color:#64748b">${t.date} · ${t.synced?"Synced":"Pending"}</div></div>
+                    <div class="tx-amount ${t.type}">${t.type==="sale"?"+":"-"}${fmt(t.amount)}</div>
+                </div>
+            `).join("") || "<p style='color:#64748b'>සටහන් නැත</p>";
         }
 
         function exportCSV() {
-            if (transactions.length === 0) {
-                showToast('Export කිරීමට සටහන් නැත!');
-                return;
-            }
-            const header = 'Date,Type,Amount,Note\n';
-            const rows = transactions
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map(t => `${t.date},${t.type},${t.amount},"${String(t.note).replace(/"/g, '""')}"`)
-                .join('\n');
-            const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `BIMSARA_STORES_Report_${getLocalDateStr()}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('✓ CSV Backup බාගත විය!');
+            const rows = [["id","date","type","amount","note"], ...transactions.map(t=>[t.id,t.date,t.type,t.amount,t.note])];
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")], {type:"text/csv;charset=utf-8;"}));
+            a.download = `Bimsara_${localDate()}.csv`; a.click();
         }
 
-        window.addEventListener('resize', () => {
-            if (document.getElementById('tab-reports').classList.contains('active')) renderReports();
-        });
+        loadLocal();
+        document.getElementById("txDate").value = localDate();
+        selectTxType("sale");
+        renderHome();
+        updateSyncUI();
 
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
-        }
-
-        const updateBadge = () => {
-            const el = document.getElementById('offlineBadge');
-            el.textContent = navigator.onLine ? '● Offline Ready' : '● Offline Mode';
-        };
-        window.addEventListener('online', updateBadge);
-        window.addEventListener('offline', updateBadge);
-        updateBadge();
-
-        (function init() {
-            loadData();
-            document.getElementById('txDate').value = getLocalDateStr();
-            selectTxType('sale');
-            renderHomeSummary();
-        })();
+        window.addEventListener("online", () => { updateSyncUI(); pushUnsynced(); });
+        window.addEventListener("offline", updateSyncUI);
+        if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
     </script>
 </body>
 </html>
