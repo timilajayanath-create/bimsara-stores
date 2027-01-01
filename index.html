@@ -1,325 +1,1256 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BIMSARA STORES</title>
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="./manifest.json">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #eef2f6; color: #0f172a; padding: 14px; }
-    .app { max-width: 500px; margin: 0 auto 36px; }
-    .top { background: #0f172a; color: #fff; padding: 18px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .top h1 { font-size: 20px; letter-spacing: 0.4px; }
-    .top small { color: #cbd5e1; font-size: 12px; display: block; margin-top: 3px; }
-    .badge { font-size: 11px; font-weight: bold; padding: 5px 10px; border-radius: 999px; background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(134,239,172,0.4); white-space: nowrap; }
-    .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
-    .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 6px; text-align: center; }
-    .kpi small { display: block; font-size: 11px; color: #475569; margin-bottom: 4px; }
-    .kpi strong { font-size: 15px; }
-    .inc { color: #15803d; }
-    .exp { color: #dc2626; }
-    .pro { color: #1d4ed8; }
-    .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .t-btn { padding: 16px 10px; border-radius: 12px; border: 2px solid #cbd5e1; background: #f8fafc; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .t-btn.inc-on { background: #15803d; color: #fff; border-color: #15803d; }
-    .t-btn.exp-on { background: #dc2626; color: #fff; border-color: #dc2626; }
-    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 5px; color: #334155; }
-    input { width: 100%; padding: 13px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 16px; background: #f8fafc; }
-    input.amt { font-size: 24px; font-weight: bold; text-align: center; background: #fff; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .chip { padding: 8px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f1f5f9; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .chip.on { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .save-btn { width: 100%; padding: 16px; border: none; border-radius: 14px; background: #0f172a; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 12px; }
-    .msg { min-height: 20px; font-size: 13px; font-weight: bold; color: #15803d; margin-top: 8px; text-align: center; }
-    .pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
-    .pill { border: none; background: transparent; padding: 9px 4px; border-radius: 9px; font-size: 12px; font-weight: bold; color: #475569; cursor: pointer; }
-    .pill.on { background: #fff; color: #0f172a; }
-    canvas { width: 100%; height: 185px; display: block; margin-top: 8px; }
-    .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .tool-btn { padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
-    .tool-btn.danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #e2e8f0; gap: 8px; }
-    .item:last-child { border-bottom: none; }
-    .item small { color: #64748b; font-size: 12px; }
-    .del { border: none; background: #fee2e2; color: #dc2626; border-radius: 8px; padding: 7px 11px; font-weight: bold; cursor: pointer; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <title>BIMSARA STORES - ලාභ වාර්තා</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --sale: #16a34a;
+            --sale-bg: #dcfce7;
+            --expense: #dc2626;
+            --expense-bg: #fee2e2;
+            --profit: #2563eb;
+            --profit-bg: #dbeafe;
+            --dark: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", Helvetica, Arial, sans-serif;
+            background-color: #cbd5e1;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 448px;
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            padding-bottom: 84px;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 18px 20px 20px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #38bdf8;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .offline-badge {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            border: 1px solid rgba(134, 239, 172, 0.4);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .content {
+            padding: 16px;
+            flex: 1;
+        }
+
+        .tab-view {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-card {
+            border-radius: 18px;
+            padding: 14px;
+            border: 1px solid transparent;
+        }
+
+        .kpi-sale {
+            background: var(--sale-bg);
+            color: #14532d;
+            border-color: #bbf7d0;
+        }
+
+        .kpi-expense {
+            background: var(--expense-bg);
+            color: #7f1d1d;
+            border-color: #fecaca;
+        }
+
+        .kpi-profit {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            box-shadow: 0 6px 16px rgba(30, 58, 138, 0.2);
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .kpi-amount {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .kpi-profit .kpi-amount {
+            font-size: 26px;
+            margin-top: 0;
+            color: #60a5fa;
+        }
+
+        .kpi-profit.negative .kpi-amount {
+            color: #fca5a5;
+        }
+
+        .type-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .type-btn {
+            padding: 16px 12px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            background: #f8fafc;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .type-btn small {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .type-btn.sale-active {
+            background: var(--sale);
+            color: white;
+            border-color: #15803d;
+            box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
+        }
+
+        .type-btn.expense-active {
+            background: var(--expense);
+            color: white;
+            border-color: #b91c1c;
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 18px;
+            font-weight: 700;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: #f8fafc;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .input-field:focus {
+            border-color: var(--profit);
+            background: white;
+        }
+
+        .amount-input {
+            font-size: 26px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--dark);
+            color: white;
+            border-color: var(--dark);
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            background: var(--dark);
+            color: white;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+            transition: transform 0.1s;
+        }
+
+        .btn-save:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-danger-outline {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: var(--expense);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-pills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .pill-btn {
+            padding: 10px 4px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pill-btn.active {
+            background: white;
+            color: var(--dark);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+        }
+
+        .chart-wrap {
+            width: 100%;
+            height: 240px;
+            position: relative;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .legend-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .history-filter {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .date-group-header {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--muted);
+            margin: 14px 0 8px;
+            padding-left: 4px;
+        }
+
+        .tx-item {
+            background: white;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+        }
+
+        .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tx-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .tx-icon.sale {
+            background: var(--sale-bg);
+            color: var(--sale);
+        }
+
+        .tx-icon.expense {
+            background: var(--expense-bg);
+            color: var(--expense);
+        }
+
+        .tx-note {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tx-date {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .tx-right {
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tx-amount {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .tx-amount.sale { color: var(--sale); }
+        .tx-amount.expense { color: var(--expense); }
+
+        .btn-del {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--expense);
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .action-row > button {
+            flex: 1;
+            white-space: nowrap;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 448px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 8px 6px 10px;
+            z-index: 30;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px;
+            border-radius: 14px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .nav-btn .icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .nav-btn.active {
+            color: var(--profit);
+            background: var(--profit-bg);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #0f172a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 24px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .modal-msg {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top">
-      <div>
-        <h1>BIMSARA STORES</h1>
-        <small>දෛනික ලාභ සටහන</small>
-      </div>
-      <div class="badge" id="netBadge">Offline Ready</div>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="header-top">
+                <div>
+                    <div class="brand-title">BIMSARA STORES</div>
+                    <div class="brand-sub">ලාභ වාර්තා (Profit Tracker)</div>
+                </div>
+                <div class="offline-badge" id="offlineBadge">● Offline Ready</div>
+            </div>
+        </header>
+
+        <main class="content">
+            <section id="tab-home" class="tab-view active">
+                <div class="section-label">
+                    <span>අද සාරාංශය (Today's Summary)</span>
+                    <span id="todayDateLabel"></span>
+                </div>
+
+                <div class="kpi-grid-2">
+                    <div class="kpi-card kpi-sale">
+                        <div class="kpi-title">අද ආදායම (Sales)</div>
+                        <div class="kpi-amount" id="homeTodaySales">Rs. 0</div>
+                    </div>
+                    <div class="kpi-card kpi-expense">
+                        <div class="kpi-title">අද වියදම (Expense)</div>
+                        <div class="kpi-amount" id="homeTodayExpenses">Rs. 0</div>
+                    </div>
+                </div>
+
+                <div class="kpi-profit" id="homeProfitCard">
+                    <div>
+                        <div class="kpi-title">අද ශුද්ධ ලාභය (Net Profit)</div>
+                        <div style="font-size: 12px; opacity: 0.75; margin-top: 2px;">ආදායම - වියදම</div>
+                    </div>
+                    <div class="kpi-amount" id="homeTodayProfit">Rs. 0</div>
+                </div>
+
+                <div class="card">
+                    <div class="section-label" style="color: var(--text); font-size: 16px;">
+                        <span>අලුත් සටහනක් (Add Entry)</span>
+                    </div>
+
+                    <div class="type-toggle">
+                        <button type="button" id="btnTypeSale" class="type-btn sale-active" onclick="selectTxType('sale')">
+                            + ආදායම
+                            <small>(Sale / Income)</small>
+                        </button>
+                        <button type="button" id="btnTypeExpense" class="type-btn" onclick="selectTxType('expense')">
+                            − වියදම
+                            <small>(Expense)</small>
+                        </button>
+                    </div>
+
+                    <form id="txForm">
+                        <div class="form-group">
+                            <label class="form-label" for="txAmount">මුදල (Amount - Rs.)</label>
+                            <input type="number" id="txAmount" class="input-field amount-input" placeholder="0" min="1" step="any" inputmode="decimal" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="txDate">දිනය (Date)</label>
+                            <input type="date" id="txDate" class="input-field" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">විස්තරය / වර්ගය (Category / Note)</label>
+                            <div id="categoryChips" class="chip-row"></div>
+                            <input type="text" id="txNote" class="input-field" style="font-size: 15px; font-weight: 600;" placeholder="කෙටි සටහනක් (අවශ්‍ය නම් පමණක්)">
+                        </div>
+
+                        <button type="submit" id="btnSaveTx" class="btn-save">✓ සටහන සුරකින්න (Save)</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="tab-reports" class="tab-view">
+                <div class="filter-pills">
+                    <button class="pill-btn active" data-tf="daily" onclick="setTimeframe('daily')">දෛනික<br>(Daily)</button>
+                    <button class="pill-btn" data-tf="weekly" onclick="setTimeframe('weekly')">සතිපතා<br>(Weekly)</button>
+                    <button class="pill-btn" data-tf="monthly" onclick="setTimeframe('monthly')">මාසික<br>(Monthly)</button>
+                    <button class="pill-btn" data-tf="yearly" onclick="setTimeframe('yearly')">වාර්ෂික<br>(Yearly)</button>
+                </div>
+
+                <div class="kpi-grid-2">
+                    <div class="kpi-card kpi-sale">
+                        <div class="kpi-title">මුළු ආදායම (Sales)</div>
+                        <div class="kpi-amount" id="repTotalSales">Rs. 0</div>
+                    </div>
+                    <div class="kpi-card kpi-expense">
+                        <div class="kpi-title">මුළු වියදම (Expense)</div>
+                        <div class="kpi-amount" id="repTotalExpenses">Rs. 0</div>
+                    </div>
+                </div>
+
+                <div class="kpi-profit" id="repProfitCard">
+                    <div>
+                        <div class="kpi-title" id="repProfitLabel">ශුද්ධ ලාභය (Net Profit)</div>
+                        <div style="font-size: 12px; opacity: 0.75; margin-top: 2px;" id="repRangeSubtitle"></div>
+                    </div>
+                    <div class="kpi-amount" id="repNetProfit">Rs. 0</div>
+                </div>
+
+                <div class="card">
+                    <div class="section-label">
+                        <span>ප්‍රස්තාරය (Sales / Expense / Profit)</span>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="legend-row">
+                        <div class="legend-item"><span class="dot" style="background: #16a34a;"></span>ආදායම</div>
+                        <div class="legend-item"><span class="dot" style="background: #dc2626;"></span>වියදම</div>
+                        <div class="legend-item"><span class="dot" style="background: #2563eb;"></span>ලාභය</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-label">
+                        <span>කාල සීමා විස්තරය (Breakdown)</span>
+                    </div>
+                    <div id="reportBreakdown"></div>
+                </div>
+            </section>
+
+            <section id="tab-history" class="tab-view">
+                <div class="action-row">
+                    <button type="button" class="btn-secondary" onclick="exportCSV()">⬇ Backup CSV</button>
+                    <button type="button" class="btn-danger-outline" onclick="confirmClearAll()">🗑 සියල්ල මකන්න</button>
+                </div>
+
+                <div class="history-filter">
+                    <button type="button" class="chip active" data-hf="all" onclick="setHistoryFilter('all')" style="text-align:center;">සියල්ල (All)</button>
+                    <button type="button" class="chip" data-hf="sale" onclick="setHistoryFilter('sale')" style="text-align:center;">ආදායම (Sale)</button>
+                    <button type="button" class="chip" data-hf="expense" onclick="setHistoryFilter('expense')" style="text-align:center;">වියදම (Exp)</button>
+                </div>
+
+                <div id="historyList"></div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <button type="button" class="nav-btn active" data-tab="tab-home" onclick="switchTab('tab-home')">
+                <span class="icon">🏠</span>
+                <span>මුල් පිටුව</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="tab-reports" onclick="switchTab('tab-reports')">
+                <span class="icon">📈</span>
+                <span>වාර්තා</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="tab-history" onclick="switchTab('tab-history')">
+                <span class="icon">📋</span>
+                <span>ඉතිහාසය</span>
+            </button>
+        </nav>
     </div>
 
-    <div class="card">
-      <div class="kpi-3">
-        <div class="kpi"><small>අද ආදායම</small><strong class="inc" id="tInc">Rs. 0</strong></div>
-        <div class="kpi"><small>අද වියදම</small><strong class="exp" id="tExp">Rs. 0</strong></div>
-        <div class="kpi"><small>අද ලාභය</small><strong class="pro" id="tPro">Rs. 0</strong></div>
-      </div>
-    </div>
+    <div id="toast" class="toast">සුරකින ලදී!</div>
 
-    <div class="card">
-      <div class="toggle">
-        <button type="button" class="t-btn inc-on" id="bInc" onclick="setKind('income')">+ ආදායම</button>
-        <button type="button" class="t-btn" id="bExp" onclick="setKind('expense')">− වියදම</button>
-      </div>
-
-      <form id="entryForm">
-        <label for="amount">මුදල (Rs.)</label>
-        <input type="number" id="amount" class="amt" min="1" step="any" inputmode="decimal" placeholder="0" required>
-
-        <label>වර්ගය (තෝරන්න)</label>
-        <div class="chips" id="chips"></div>
-        <input type="text" id="note" placeholder="කෙටි සටහන (අවශ්‍ය නම්)">
-
-        <label for="date">දිනය</label>
-        <input type="date" id="date" required>
-
-        <button type="submit" class="save-btn">Save කරන්න</button>
-        <div class="msg" id="msg"></div>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="pills">
-        <button type="button" class="pill on" data-tf="daily" onclick="setTf('daily')">දෛනික</button>
-        <button type="button" class="pill" data-tf="weekly" onclick="setTf('weekly')">සතිපතා</button>
-        <button type="button" class="pill" data-tf="monthly" onclick="setTf('monthly')">මාසික</button>
-        <button type="button" class="pill" data-tf="yearly" onclick="setTf('yearly')">වාර්ෂික</button>
-      </div>
-      <div class="kpi-3">
-        <div class="kpi"><small>ආදායම</small><strong class="inc" id="rInc">Rs. 0</strong></div>
-        <div class="kpi"><small>වියදම</small><strong class="exp" id="rExp">Rs. 0</strong></div>
-        <div class="kpi"><small>ලාභය</small><strong class="pro" id="rPro">Rs. 0</strong></div>
-      </div>
-      <canvas id="chart"></canvas>
-    </div>
-
-    <div class="card">
-      <div class="toolbar">
-        <button type="button" class="tool-btn" onclick="exportCSV()">⬇ Backup CSV</button>
-        <button type="button" class="tool-btn danger" onclick="clearAll()">🗑 සියල්ල මකන්න</button>
-      </div>
-      <div id="list"></div>
-    </div>
-  </div>
-
-  <script>
-    const KEY = "bimsara_stores_simple_v1";
-    const INC = ["දෛනික විකුණුම්", "නය එකතු", "වෙනත්"];
-    const EXP = ["බඩු ගැනීම", "ප්‍රවාහන", "විදුලි බිල", "කුලී", "වෙනත්"];
-
-    let rows = [];
-    let kind = "income";
-    let tf = "daily";
-
-    const today = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    };
-
-    const rs = n => (n < 0 ? "-Rs. " : "Rs. ") + Math.round(Math.abs(n)).toLocaleString("en-US");
-
-    function load() {
-      try {
-        const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-        rows = Array.isArray(data) ? data : [];
-      } catch { rows = []; }
-    }
-
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(rows));
-    }
-
-    function setKind(k) {
-      kind = k;
-      document.getElementById("bInc").className = "t-btn" + (k === "income" ? " inc-on" : "");
-      document.getElementById("bExp").className = "t-btn" + (k === "expense" ? " exp-on" : "");
-      const cats = k === "income" ? INC : EXP;
-      const chips = document.getElementById("chips");
-      chips.innerHTML = cats.map((c, i) => `<button type="button" class="chip ${i===0?"on":""}" onclick="pick('${c}',this)">${c}</button>`).join("");
-      document.getElementById("note").value = cats[0];
-    }
-
-    function pick(c, btn) {
-      document.querySelectorAll("#chips .chip").forEach(b => b.classList.remove("on"));
-      btn.classList.add("on");
-      document.getElementById("note").value = c;
-    }
-
-    document.getElementById("entryForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const amount = Number(document.getElementById("amount").value);
-      const date = document.getElementById("date").value || today();
-      const note = document.getElementById("note").value.trim() || (kind === "income" ? "විකුණුම්" : "වියදම");
-      if (!amount || amount <= 0) return;
-      rows.push({ id: Date.now(), date, kind, note, amount });
-      save();
-      document.getElementById("amount").value = "";
-      document.getElementById("msg").textContent = "✓ සුරකින ලදී";
-      setTimeout(() => document.getElementById("msg").textContent = "", 1600);
-      render();
-    });
-
-    function setTf(t) {
-      tf = t;
-      document.querySelectorAll(".pill").forEach(b => b.classList.toggle("on", b.dataset.tf === t));
-      renderReport();
-    }
-
-    function buckets() {
-      const now = new Date();
-      const out = [];
-      if (tf === "daily") {
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(now); d.setDate(now.getDate() - i);
-          const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-          out.push({ label: k.slice(5), match: r => r.date === k, inc: 0, exp: 0 });
-        }
-      } else if (tf === "weekly") {
-        for (let w = 3; w >= 0; w--) {
-          const end = new Date(now); end.setDate(now.getDate() - w * 7);
-          const start = new Date(end); start.setDate(end.getDate() - 6);
-          const s = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,"0")}-${String(start.getDate()).padStart(2,"0")}`;
-          const e = `${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}-${String(end.getDate()).padStart(2,"0")}`;
-          out.push({ label: `S${4-w}`, match: r => r.date >= s && r.date <= e, inc: 0, exp: 0 });
-        }
-      } else if (tf === "monthly") {
-        for (let m = 5; m >= 0; m--) {
-          const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
-          const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-          out.push({ label: k.slice(2), match: r => (r.date || "").startsWith(k), inc: 0, exp: 0 });
-        }
-      } else {
-        const y0 = now.getFullYear();
-        for (let y = y0 - 2; y <= y0; y++) {
-          out.push({ label: String(y), match: r => (r.date || "").startsWith(String(y)), inc: 0, exp: 0 });
-        }
-      }
-      rows.forEach(r => {
-        const b = out.find(x => x.match(r));
-        if (b) { if (r.kind === "income") b.inc += Number(r.amount) || 0; else b.exp += Number(r.amount) || 0; }
-      });
-      return out;
-    }
-
-    function draw(list) {
-      const c = document.getElementById("chart");
-      const rect = c.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      c.width = Math.max(1, rect.width * dpr);
-      c.height = Math.max(1, rect.height * dpr);
-      const ctx = c.getContext("2d");
-      ctx.scale(dpr, dpr);
-      const w = rect.width, h = rect.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const vals = list.flatMap(b => [b.inc, b.exp, b.inc - b.exp]);
-      const maxV = Math.max(100, ...vals);
-      const minV = Math.min(0, ...vals);
-      const span = Math.max(1, maxV - minV);
-      const pL = 10, pR = 10, pT = 14, pB = 24, pW = w - pL - pR, pH = h - pT - pB;
-      const x = i => pL + (list.length === 1 ? pW / 2 : (i / (list.length - 1)) * pW);
-      const y = v => pT + (1 - (v - minV) / span) * pH;
-
-      const line = (fn, col) => {
-        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
-        list.forEach((b, i) => i === 0 ? ctx.moveTo(x(i), y(fn(b))) : ctx.lineTo(x(i), y(fn(b))));
-        ctx.stroke();
-      };
-      line(b => b.inc, "#15803d");
-      line(b => b.exp, "#dc2626");
-      line(b => b.inc - b.exp, "#1d4ed8");
-
-      ctx.fillStyle = "#475569"; ctx.font = "11px Arial"; ctx.textAlign = "center";
-      list.forEach((b, i) => ctx.fillText(b.label, x(i), h - 6));
-    }
-
-    function renderReport() {
-      const list = buckets();
-      const inc = list.reduce((a, b) => a + b.inc, 0);
-      const exp = list.reduce((a, b) => a + b.exp, 0);
-      document.getElementById("rInc").textContent = rs(inc);
-      document.getElementById("rExp").textContent = rs(exp);
-      document.getElementById("rPro").textContent = rs(inc - exp);
-      draw(list);
-    }
-
-    function render() {
-      const td = today();
-      const todayRows = rows.filter(r => r.date === td);
-      const inc = todayRows.filter(r => r.kind === "income").reduce((a, b) => a + Number(b.amount), 0);
-      const exp = todayRows.filter(r => r.kind === "expense").reduce((a, b) => a + Number(b.amount), 0);
-      document.getElementById("tInc").textContent = rs(inc);
-      document.getElementById("tExp").textContent = rs(exp);
-      document.getElementById("tPro").textContent = rs(inc - exp);
-
-      renderReport();
-
-      const el = document.getElementById("list");
-      const sorted = [...rows].sort((a, b) => b.id - a.id).slice(0, 25);
-      el.innerHTML = sorted.length ? sorted.map(r => `
-        <div class="item">
-          <div>
-            <strong>${r.note}</strong><br>
-            <small>${r.date}</small>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <strong class="${r.kind === "income" ? "inc" : "exp"}">${r.kind === "income" ? "+" : "-"}${rs(r.amount)}</strong>
-            <button type="button" class="del" onclick="delRow(${r.id})">✕</button>
-          </div>
+    <div id="confirmModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-title" id="modalTitle">තහවුරු කරන්න</div>
+            <div class="modal-msg" id="modalMsg">ඔබට මෙය මැකීමට අවශ්‍යද?</div>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn" style="background: #e2e8f0; color: #0f172a;" onclick="closeModal()">එපා (Cancel)</button>
+                <button type="button" class="modal-btn" style="background: #dc2626; color: white;" id="modalConfirmBtn">ඔව් (Delete)</button>
+            </div>
         </div>
-      `).join("") : "<small>සටහන් නැත.</small>";
-    }
+    </div>
 
-    function delRow(id) {
-      rows = rows.filter(r => r.id !== id);
-      save();
-      render();
-    }
+    <script>
+        const STORAGE_KEY = 'bimsara_stores_profit_tracker_v1';
+        const SALE_CATS = ['දෛනික විකුණුම්', 'නය එකතු කිරීම්', 'වෙනත් ආදායම්'];
+        const EXPENSE_CATS = ['බඩු ගැනීම', 'විදුලි බිල', 'ප්‍රවාහන', 'කඩේ කුලී', 'වෙනත්'];
 
-    function clearAll() {
-      if (!confirm("සියලු සටහන් මකන්නද?")) return;
-      rows = [];
-      save();
-      render();
-    }
+        let transactions = [];
+        let currentType = 'sale';
+        let currentTimeframe = 'daily';
+        let currentHistoryFilter = 'all';
+        let pendingConfirmAction = null;
 
-    function exportCSV() {
-      const lines = [["Date", "Type", "Note", "Amount"], ...rows.map(r => [r.date, r.kind, r.note, r.amount])];
-      const csv = lines.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `Bimsara_Stores_${today()}.csv`;
-      a.click();
-    }
+        function getLocalDateStr(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
 
-    load();
-    document.getElementById("date").value = today();
-    setKind("income");
-    render();
-    window.addEventListener("resize", renderReport);
+        function formatRs(num) {
+            const abs = Math.abs(Math.round(num));
+            const formatted = abs.toLocaleString('en-US');
+            return (num < 0 ? '-Rs. ' : 'Rs. ') + formatted;
+        }
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
-    }
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
 
-    const updNet = () => {
-      const el = document.getElementById("netBadge");
-      el.textContent = navigator.onLine ? "Online Ready" : "Offline Mode";
-    };
-    window.addEventListener("online", updNet);
-    window.addEventListener("offline", updNet);
-    updNet();
-  </script>
+        function openConfirmModal(title, msg, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMsg').textContent = msg;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirmModal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('open');
+            pendingConfirmAction = null;
+        }
+
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+            closeModal();
+        });
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+            } catch (e) {
+                showToast('Storage error!');
+            }
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        transactions = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                transactions = [];
+            }
+
+            const today = new Date();
+            const samples = [];
+            const dayOffsets = [6, 5, 4, 3, 2, 1, 0];
+            const salesArr = [14500, 18200, 12900, 21000, 16800, 24500, 19300];
+            const expArr = [8200, 6500, 4800, 11200, 5400, 9600, 7200];
+            const expCats = ['බඩු ගැනීම', 'ප්‍රවාහන', 'විදුලි බිල', 'බඩු ගැනීම', 'වෙනත්', 'බඩු ගැනීම', 'බඩු ගැනීම'];
+
+            dayOffsets.forEach((offset, idx) => {
+                const d = new Date(today);
+                d.setDate(today.getDate() - offset);
+                const dateStr = getLocalDateStr(d);
+                samples.push({ id: Date.now() - (offset * 2000) - 1, type: 'sale', amount: salesArr[idx], date: dateStr, note: 'දෛනික විකුණුම්' });
+                samples.push({ id: Date.now() - (offset * 2000) - 2, type: 'expense', amount: expArr[idx], date: dateStr, note: expCats[idx] });
+            });
+
+            transactions = samples;
+            saveData();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+
+            if (tabId === 'tab-home') renderHomeSummary();
+            if (tabId === 'tab-reports') renderReports();
+            if (tabId === 'tab-history') renderHistory();
+        }
+
+        function selectTxType(type) {
+            currentType = type;
+            document.getElementById('btnTypeSale').className = 'type-btn' + (type === 'sale' ? ' sale-active' : '');
+            document.getElementById('btnTypeExpense').className = 'type-btn' + (type === 'expense' ? ' expense-active' : '');
+            renderCategoryChips();
+        }
+
+        function renderCategoryChips() {
+            const cats = currentType === 'sale' ? SALE_CATS : EXPENSE_CATS;
+            const container = document.getElementById('categoryChips');
+            container.innerHTML = cats.map(cat => `<button type="button" class="chip" onclick="pickCategory('${cat}', this)">${cat}</button>`).join('');
+            document.getElementById('txNote').value = cats[0];
+            if (container.firstChild) container.firstChild.classList.add('active');
+        }
+
+        function pickCategory(cat, el) {
+            document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('txNote').value = cat;
+        }
+
+        document.getElementById('txForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            const date = document.getElementById('txDate').value;
+            const note = document.getElementById('txNote').value.trim() || (currentType === 'sale' ? 'දෛනික විකුණුම්' : 'වියදම');
+
+            if (!amount || amount <= 0) {
+                showToast('කරුණාකර නිවැරදි මුදලක් දාන්න!');
+                return;
+            }
+
+            transactions.push({ id: Date.now(), type: currentType, amount, date, note });
+            saveData();
+            document.getElementById('txAmount').value = '';
+            showToast(currentType === 'sale' ? '✓ ආදායම සුරකින ලදී!' : '✓ වියදම සුරකින ලදී!');
+            renderHomeSummary();
+        });
+
+        function renderHomeSummary() {
+            const todayStr = getLocalDateStr();
+            document.getElementById('todayDateLabel').textContent = todayStr;
+
+            let sales = 0, expenses = 0;
+            transactions.forEach(tx => {
+                if (tx.date === todayStr) {
+                    if (tx.type === 'sale') sales += tx.amount;
+                    else expenses += tx.amount;
+                }
+            });
+            const profit = sales - expenses;
+
+            document.getElementById('homeTodaySales').textContent = formatRs(sales);
+            document.getElementById('homeTodayExpenses').textContent = formatRs(expenses);
+            document.getElementById('homeTodayProfit').textContent = formatRs(profit);
+            document.getElementById('homeProfitCard').classList.toggle('negative', profit < 0);
+        }
+
+        function setTimeframe(tf) {
+            currentTimeframe = tf;
+            document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tf === tf));
+            renderReports();
+        }
+
+        function buildSeriesData(tf) {
+            const today = new Date();
+            const buckets = [];
+
+            if (tf === 'daily') {
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() - i);
+                    const key = getLocalDateStr(d);
+                    buckets.push({ key, label: `${d.getMonth() + 1}/${d.getDate()}`, fullLabel: key, sales: 0, expenses: 0 });
+                }
+                transactions.forEach(tx => {
+                    const b = buckets.find(x => x.key === tx.date);
+                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
+                });
+            } else if (tf === 'weekly') {
+                for (let w = 3; w >= 0; w--) {
+                    const end = new Date(today);
+                    end.setDate(today.getDate() - w * 7);
+                    const start = new Date(end);
+                    start.setDate(end.getDate() - 6);
+                    buckets.push({
+                        startStr: getLocalDateStr(start),
+                        endStr: getLocalDateStr(end),
+                        label: `සතිය ${4 - w}`,
+                        fullLabel: `${getLocalDateStr(start)} → ${getLocalDateStr(end)}`,
+                        sales: 0,
+                        expenses: 0
+                    });
+                }
+                transactions.forEach(tx => {
+                    const b = buckets.find(x => tx.date >= x.startStr && tx.date <= x.endStr);
+                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
+                });
+            } else if (tf === 'monthly') {
+                const shortNames = ['ජන', 'පෙබ', 'මාර්', 'අප්‍රේ', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝ', 'සැප්', 'ඔක්', 'නොවැ', 'දෙසැ'];
+                for (let m = 5; m >= 0; m--) {
+                    const d = new Date(today.getFullYear(), today.getMonth() - m, 1);
+                    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    buckets.push({ key: ym, label: shortNames[d.getMonth()], fullLabel: `${d.getFullYear()} ${shortNames[d.getMonth()]}`, sales: 0, expenses: 0 });
+                }
+                transactions.forEach(tx => {
+                    const b = buckets.find(x => x.key === tx.date.slice(0, 7));
+                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
+                });
+            } else {
+                for (let y = 2; y >= 0; y--) {
+                    const yr = String(today.getFullYear() - y);
+                    buckets.push({ key: yr, label: yr, fullLabel: `${yr} වර්ෂය`, sales: 0, expenses: 0 });
+                }
+                transactions.forEach(tx => {
+                    const b = buckets.find(x => x.key === tx.date.slice(0, 4));
+                    if (b) { if (tx.type === 'sale') b.sales += tx.amount; else b.expenses += tx.amount; }
+                });
+            }
+
+            return buckets.map(b => ({ ...b, profit: b.sales - b.expenses }));
+        }
+
+        function renderReports() {
+            const data = buildSeriesData(currentTimeframe);
+            const totalSales = data.reduce((s, d) => s + d.sales, 0);
+            const totalExpenses = data.reduce((s, d) => s + d.expenses, 0);
+            const netProfit = totalSales - totalExpenses;
+
+            const labels = {
+                daily: 'පසුගිය දින 7 (Last 7 Days)',
+                weekly: 'පසුගිය සති 4 (Last 4 Weeks)',
+                monthly: 'පසුගිය මාස 6 (Last 6 Months)',
+                yearly: 'පසුගිය වසර 3 (Last 3 Years)'
+            };
+
+            document.getElementById('repRangeSubtitle').textContent = labels[currentTimeframe];
+            document.getElementById('repTotalSales').textContent = formatRs(totalSales);
+            document.getElementById('repTotalExpenses').textContent = formatRs(totalExpenses);
+            document.getElementById('repNetProfit').textContent = formatRs(netProfit);
+            document.getElementById('repProfitCard').classList.toggle('negative', netProfit < 0);
+
+            drawLineChart(data);
+
+            document.getElementById('reportBreakdown').innerHTML = [...data].reverse().map(item => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+                    <div>
+                        <div style="font-size:14px; font-weight:700;">${item.fullLabel}</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:2px;">
+                            <span style="color:#16a34a;">+${Math.round(item.sales).toLocaleString()}</span> ·
+                            <span style="color:#dc2626;">-${Math.round(item.expenses).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <div style="font-size:15px; font-weight:800; color:${item.profit >= 0 ? '#2563eb' : '#dc2626'};">
+                        ${formatRs(item.profit)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function drawLineChart(data) {
+            const canvas = document.getElementById('trendChart');
+            const wrap = canvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const width = wrap.clientWidth || 340;
+            const height = wrap.clientHeight || 240;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, width, height);
+
+            const padL = 48, padR = 14, padT = 16, padB = 28;
+            const chartW = width - padL - padR;
+            const chartH = height - padT - padB;
+
+            const allVals = data.flatMap(d => [d.sales, d.expenses, d.profit, 0]);
+            const maxVal = Math.max(...allVals, 1000);
+            const minVal = Math.min(...allVals, 0);
+            const range = maxVal - minVal || 1;
+
+            const getX = (i) => data.length <= 1 ? padL + chartW / 2 : padL + (i / (data.length - 1)) * chartW;
+            const getY = (val) => padT + chartH - ((val - minVal) / range) * chartH;
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 10px -apple-system, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            for (let s = 0; s <= 4; s++) {
+                const v = minVal + (range * s) / 4;
+                const y = getY(v);
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(width - padR, y);
+                ctx.stroke();
+                const labelTxt = Math.abs(v) >= 1000 ? (v / 1000).toFixed(0) + 'k' : Math.round(v).toString();
+                ctx.fillText(labelTxt, padL - 6, y);
+            }
+
+            if (minVal < 0) {
+                ctx.strokeStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(padL, getY(0));
+                ctx.lineTo(width - padR, getY(0));
+                ctx.stroke();
+            }
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#475569';
+            data.forEach((d, i) => ctx.fillText(d.label, getX(i), height - padB + 8));
+
+            function plotSeries(values, color) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                values.forEach((v, i) => {
+                    const x = getX(i), y = getY(v);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+
+                values.forEach((v, i) => {
+                    const x = getX(i), y = getY(v);
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                });
+            }
+
+            plotSeries(data.map(d => d.sales), '#16a34a');
+            plotSeries(data.map(d => d.expenses), '#dc2626');
+            plotSeries(data.map(d => d.profit), '#2563eb');
+        }
+
+        function setHistoryFilter(filter) {
+            currentHistoryFilter = filter;
+            document.querySelectorAll('.history-filter .chip').forEach(c => c.classList.toggle('active', c.dataset.hf === filter));
+            renderHistory();
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            let list = [...transactions].sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : b.id - a.id);
+            if (currentHistoryFilter !== 'all') list = list.filter(tx => tx.type === currentHistoryFilter);
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state card">සටහන් කිසිවක් නැත.<br>(No transactions found)</div>`;
+                return;
+            }
+
+            const grouped = {};
+            list.forEach(tx => {
+                if (!grouped[tx.date]) grouped[tx.date] = [];
+                grouped[tx.date].push(tx);
+            });
+
+            const todayStr = getLocalDateStr();
+            container.innerHTML = Object.keys(grouped).map(date => {
+                const heading = date === todayStr ? `අද (${date})` : date;
+                const itemsHtml = grouped[date].map(tx => `
+                    <div class="tx-item">
+                        <div class="tx-left">
+                            <div class="tx-icon ${tx.type}">${tx.type === 'sale' ? '+' : '−'}</div>
+                            <div>
+                                <div class="tx-note">${escapeHtml(tx.note)}</div>
+                                <div class="tx-date">${tx.type === 'sale' ? 'ආදායම (Sale)' : 'වියදම (Expense)'}</div>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount ${tx.type}">${tx.type === 'sale' ? '+' : '−'} ${formatRs(tx.amount)}</div>
+                            <button type="button" class="btn-del" aria-label="Delete" onclick="confirmDeleteTx(${tx.id})">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+                return `<div class="date-group-header">${heading}</div>${itemsHtml}`;
+            }).join('');
+        }
+
+        function confirmDeleteTx(id) {
+            openConfirmModal('සටහන මකන්නද?', 'මෙම සටහන ඉතිහාසයෙන් සම්පූර්ණයෙන්ම ඉවත් වනු ඇත.', () => {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+                renderHistory();
+                renderHomeSummary();
+                showToast('සටහන මකා දමන ලදී!');
+            });
+        }
+
+        function confirmClearAll() {
+            openConfirmModal('සියල්ල මකන්නද?', 'සියලුම සටහන් මැකී යයි. පළමුව Backup CSV ලබාගන්න.', () => {
+                transactions = [];
+                saveData();
+                renderHistory();
+                renderHomeSummary();
+                showToast('සියලු සටහන් මකා දමන ලදී!');
+            });
+        }
+
+        function exportCSV() {
+            if (transactions.length === 0) {
+                showToast('Export කිරීමට සටහන් නැත!');
+                return;
+            }
+            const header = 'Date,Type,Amount,Note\n';
+            const rows = transactions
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(t => `${t.date},${t.type},${t.amount},"${String(t.note).replace(/"/g, '""')}"`)
+                .join('\n');
+            const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `BIMSARA_STORES_Report_${getLocalDateStr()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('✓ CSV Backup බාගත විය!');
+        }
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('tab-reports').classList.contains('active')) renderReports();
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+        }
+
+        const updateBadge = () => {
+            const el = document.getElementById('offlineBadge');
+            el.textContent = navigator.onLine ? '● Offline Ready' : '● Offline Mode';
+        };
+        window.addEventListener('online', updateBadge);
+        window.addEventListener('offline', updateBadge);
+        updateBadge();
+
+        (function init() {
+            loadData();
+            document.getElementById('txDate').value = getLocalDateStr();
+            selectTxType('sale');
+            renderHomeSummary();
+        })();
+    </script>
 </body>
 </html>
