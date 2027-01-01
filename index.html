@@ -1,563 +1,325 @@
-
 <!DOCTYPE html>
 <html lang="si">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>BIMSARA STORES - Profit Tracker</title>
-
+  <title>BIMSARA STORES</title>
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Bimsara Stores offline profit tracker">
-
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 15px;
-    }
-
-    .container {
-      max-width: 850px;
-      margin: auto;
-    }
-
-    header {
-      background: #0f172a;
-      color: white;
-      padding: 22px;
-      border-radius: 14px;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    header h1 {
-      font-size: 24px;
-      margin-bottom: 8px;
-    }
-
-    .card {
-      background: white;
-      padding: 18px;
-      border-radius: 12px;
-      margin-bottom: 15px;
-      box-shadow: 0 2px 8px #0000000d;
-    }
-
-    h2 {
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      margin: 12px 0 6px;
-      font-weight: bold;
-    }
-
-    input, select, button {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      font-size: 15px;
-    }
-
-    button {
-      background: #0f172a;
-      color: white;
-      border: none;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-
-    button:active {
-      opacity: 0.8;
-    }
-
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .summary div {
-      padding: 14px 8px;
-      border-radius: 10px;
-      text-align: center;
-      background: #e2e8f0;
-    }
-
-    .summary strong {
-      display: block;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-
-    .summary span {
-      font-weight: bold;
-      font-size: 15px;
-    }
-
-    .income { color: #15803d; }
-    .expense { color: #dc2626; }
-    .profit { color: #1d4ed8; }
-
-    .history-item {
-      border-bottom: 1px solid #e2e8f0;
-      padding: 12px 0;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .history-item button {
-      width: auto;
-      margin: 0;
-      background: #dc2626;
-      padding: 7px 12px;
-    }
-
-    .muted {
-      color: #64748b;
-      font-size: 12px;
-      margin-top: 5px;
-    }
-
-    .backup-btn {
-      background: #0369a1;
-    }
-
-    #message {
-      margin-top: 10px;
-      font-size: 13px;
-    }
-
-    @media (max-width: 500px) {
-      .summary {
-        grid-template-columns: 1fr;
-      }
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #eef2f6; color: #0f172a; padding: 14px; }
+    .app { max-width: 500px; margin: 0 auto 36px; }
+    .top { background: #0f172a; color: #fff; padding: 18px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .top h1 { font-size: 20px; letter-spacing: 0.4px; }
+    .top small { color: #cbd5e1; font-size: 12px; display: block; margin-top: 3px; }
+    .badge { font-size: 11px; font-weight: bold; padding: 5px 10px; border-radius: 999px; background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(134,239,172,0.4); white-space: nowrap; }
+    .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+    .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 6px; text-align: center; }
+    .kpi small { display: block; font-size: 11px; color: #475569; margin-bottom: 4px; }
+    .kpi strong { font-size: 15px; }
+    .inc { color: #15803d; }
+    .exp { color: #dc2626; }
+    .pro { color: #1d4ed8; }
+    .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .t-btn { padding: 16px 10px; border-radius: 12px; border: 2px solid #cbd5e1; background: #f8fafc; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .t-btn.inc-on { background: #15803d; color: #fff; border-color: #15803d; }
+    .t-btn.exp-on { background: #dc2626; color: #fff; border-color: #dc2626; }
+    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 5px; color: #334155; }
+    input { width: 100%; padding: 13px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 16px; background: #f8fafc; }
+    input.amt { font-size: 24px; font-weight: bold; text-align: center; background: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip { padding: 8px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f1f5f9; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .chip.on { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .save-btn { width: 100%; padding: 16px; border: none; border-radius: 14px; background: #0f172a; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+    .msg { min-height: 20px; font-size: 13px; font-weight: bold; color: #15803d; margin-top: 8px; text-align: center; }
+    .pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+    .pill { border: none; background: transparent; padding: 9px 4px; border-radius: 9px; font-size: 12px; font-weight: bold; color: #475569; cursor: pointer; }
+    .pill.on { background: #fff; color: #0f172a; }
+    canvas { width: 100%; height: 185px; display: block; margin-top: 8px; }
+    .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .tool-btn { padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .tool-btn.danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #e2e8f0; gap: 8px; }
+    .item:last-child { border-bottom: none; }
+    .item small { color: #64748b; font-size: 12px; }
+    .del { border: none; background: #fee2e2; color: #dc2626; border-radius: 8px; padding: 7px 11px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
-
 <body>
-<div class="container">
-
-  <header>
-    <h1>BIMSARA STORES</h1>
-    <p>Daily Profit Tracker</p>
-    <p id="connectionStatus" class="muted" style="color:#cbd5e1">
-      App Status
-    </p>
-  </header>
-
-  <section class="card">
-    <h2>නව ගනුදෙනුවක් ඇතුළත් කරන්න</h2>
-
-    <form id="transactionForm">
-
-      <label for="date">දිනය</label>
-      <input type="date" id="date" required>
-
-      <label for="type">ගනුදෙනු වර්ගය</label>
-      <select id="type">
-        <option value="income">ආදායම (Income)</option>
-        <option value="expense">වියදම (Expense)</option>
-      </select>
-
-      <label for="category">වර්ගය / විස්තරය</label>
-      <input
-        type="text"
-        id="category"
-        placeholder="උදා: භාණ්ඩ විකුණුම් / ප්‍රවාහන"
-        required
-      >
-
-      <label for="amount">මුදල (LKR)</label>
-      <input
-        type="number"
-        id="amount"
-        min="0.01"
-        step="0.01"
-        placeholder="0.00"
-        required
-      >
-
-      <button type="submit">ගනුදෙනුව Save කරන්න</button>
-    </form>
-
-    <p id="message" role="status"></p>
-  </section>
-
-  <section class="card">
-    <h2>අද දවසේ සාරාංශය</h2>
-
-    <div class="summary">
+  <div class="app">
+    <div class="top">
       <div>
-        <strong>ආදායම</strong>
-        <span class="income" id="todayIncome">0.00</span>
+        <h1>BIMSARA STORES</h1>
+        <small>දෛනික ලාභ සටහන</small>
       </div>
+      <div class="badge" id="netBadge">Offline Ready</div>
+    </div>
 
-      <div>
-        <strong>වියදම</strong>
-        <span class="expense" id="todayExpense">0.00</span>
-      </div>
-
-      <div>
-        <strong>ශුද්ධ වෙනස</strong>
-        <span class="profit" id="todayProfit">0.00</span>
+    <div class="card">
+      <div class="kpi-3">
+        <div class="kpi"><small>අද ආදායම</small><strong class="inc" id="tInc">Rs. 0</strong></div>
+        <div class="kpi"><small>අද වියදම</small><strong class="exp" id="tExp">Rs. 0</strong></div>
+        <div class="kpi"><small>අද ලාභය</small><strong class="pro" id="tPro">Rs. 0</strong></div>
       </div>
     </div>
-  </section>
 
-  <section class="card">
-    <h2>වාර්තා</h2>
+    <div class="card">
+      <div class="toggle">
+        <button type="button" class="t-btn inc-on" id="bInc" onclick="setKind('income')">+ ආදායම</button>
+        <button type="button" class="t-btn" id="bExp" onclick="setKind('expense')">− වියදම</button>
+      </div>
 
-    <label for="reportDate">දිනය තෝරන්න</label>
-    <input type="date" id="reportDate">
+      <form id="entryForm">
+        <label for="amount">මුදල (Rs.)</label>
+        <input type="number" id="amount" class="amt" min="1" step="any" inputmode="decimal" placeholder="0" required>
 
-    <button type="button" id="dailyBtn">දෛනික වාර්තාව</button>
-    <button type="button" id="weeklyBtn">දින 7ක වාර්තාව</button>
-    <button type="button" id="monthlyBtn">මාසික වාර්තාව</button>
-    <button type="button" id="yearlyBtn">වාර්ෂික වාර්තාව</button>
+        <label>වර්ගය (තෝරන්න)</label>
+        <div class="chips" id="chips"></div>
+        <input type="text" id="note" placeholder="කෙටි සටහන (අවශ්‍ය නම්)">
 
-    <div style="margin-top:18px">
-      <p>ආදායම: <strong id="reportIncome">0.00</strong></p>
-      <p>වියදම: <strong id="reportExpense">0.00</strong></p>
-      <p>ශුද්ධ වෙනස: <strong id="reportProfit">0.00</strong></p>
+        <label for="date">දිනය</label>
+        <input type="date" id="date" required>
+
+        <button type="submit" class="save-btn">Save කරන්න</button>
+        <div class="msg" id="msg"></div>
+      </form>
     </div>
-  </section>
 
-  <section class="card">
-    <h2>ගනුදෙනු ඉතිහාසය</h2>
+    <div class="card">
+      <div class="pills">
+        <button type="button" class="pill on" data-tf="daily" onclick="setTf('daily')">දෛනික</button>
+        <button type="button" class="pill" data-tf="weekly" onclick="setTf('weekly')">සතිපතා</button>
+        <button type="button" class="pill" data-tf="monthly" onclick="setTf('monthly')">මාසික</button>
+        <button type="button" class="pill" data-tf="yearly" onclick="setTf('yearly')">වාර්ෂික</button>
+      </div>
+      <div class="kpi-3">
+        <div class="kpi"><small>ආදායම</small><strong class="inc" id="rInc">Rs. 0</strong></div>
+        <div class="kpi"><small>වියදම</small><strong class="exp" id="rExp">Rs. 0</strong></div>
+        <div class="kpi"><small>ලාභය</small><strong class="pro" id="rPro">Rs. 0</strong></div>
+      </div>
+      <canvas id="chart"></canvas>
+    </div>
 
-    <label for="filterDate">දිනය අනුව Filter කරන්න</label>
-    <input type="date" id="filterDate">
+    <div class="card">
+      <div class="toolbar">
+        <button type="button" class="tool-btn" onclick="exportCSV()">⬇ Backup CSV</button>
+        <button type="button" class="tool-btn danger" onclick="clearAll()">🗑 සියල්ල මකන්න</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
 
-    <button type="button" id="showAllBtn">සියලු ගනුදෙනු</button>
+  <script>
+    const KEY = "bimsara_stores_simple_v1";
+    const INC = ["දෛනික විකුණුම්", "නය එකතු", "වෙනත්"];
+    const EXP = ["බඩු ගැනීම", "ප්‍රවාහන", "විදුලි බිල", "කුලී", "වෙනත්"];
 
-    <div id="history"></div>
-  </section>
+    let rows = [];
+    let kind = "income";
+    let tf = "daily";
 
-  <section class="card">
-    <h2>Data Backup</h2>
-
-    <p class="muted">
-      ඔබගේ ගනුදෙනු CSV file එකක් ලෙස Export කර තබාගන්න.
-    </p>
-
-    <button type="button" class="backup-btn" id="exportBtn">
-      CSV Backup Download
-    </button>
-  </section>
-
-</div>
-
-<script>
-  const STORAGE_KEY = "bimsara_stores_profit_tracker_v1";
-
-  let transactions = [];
-
-  const $ = id => document.getElementById(id);
-
-  function today() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset() * 60000;
-    return new Date(now.getTime() - offset)
-      .toISOString()
-      .slice(0, 10);
-  }
-
-  function money(value) {
-    return Number(value).toLocaleString("en-LK", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  }
-
-  function loadData() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      const parsed = saved ? JSON.parse(saved) : [];
-
-      transactions = Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      transactions = [];
-      alert("Data කියවීමේ ගැටලුවක් තිබේ.");
-    }
-  }
-
-  function saveData() {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(transactions)
-    );
-  }
-
-  function totals(items) {
-    const income = items
-      .filter(t => t.type === "income")
-      .reduce((sum, t) => sum + Number(t.amount), 0);
-
-    const expense = items
-      .filter(t => t.type === "expense")
-      .reduce((sum, t) => sum + Number(t.amount), 0);
-
-    return {
-      income,
-      expense,
-      profit: income - expense
+    const today = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     };
-  }
 
-  function showToday() {
-    const selected = today();
+    const rs = n => (n < 0 ? "-Rs. " : "Rs. ") + Math.round(Math.abs(n)).toLocaleString("en-US");
 
-    const items = transactions.filter(
-      t => t.date === selected
-    );
-
-    const result = totals(items);
-
-    $("todayIncome").textContent = money(result.income);
-    $("todayExpense").textContent = money(result.expense);
-    $("todayProfit").textContent = money(result.profit);
-  }
-
-  function showReport(mode) {
-    const selected = $("reportDate").value || today();
-    const date = new Date(selected + "T00:00:00");
-
-    let start;
-    let end;
-
-    if (mode === "daily") {
-      start = selected;
-      end = selected;
+    function load() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+        rows = Array.isArray(data) ? data : [];
+      } catch { rows = []; }
     }
 
-    if (mode === "weekly") {
-      const first = new Date(date);
-      first.setDate(first.getDate() - 6);
-
-      start = formatDate(first);
-      end = selected;
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(rows));
     }
 
-    if (mode === "monthly") {
-      start = selected.slice(0, 7) + "-01";
-
-      const last = new Date(
-        date.getFullYear(),
-        date.getMonth() + 1,
-        0
-      );
-
-      end = formatDate(last);
+    function setKind(k) {
+      kind = k;
+      document.getElementById("bInc").className = "t-btn" + (k === "income" ? " inc-on" : "");
+      document.getElementById("bExp").className = "t-btn" + (k === "expense" ? " exp-on" : "");
+      const cats = k === "income" ? INC : EXP;
+      const chips = document.getElementById("chips");
+      chips.innerHTML = cats.map((c, i) => `<button type="button" class="chip ${i===0?"on":""}" onclick="pick('${c}',this)">${c}</button>`).join("");
+      document.getElementById("note").value = cats[0];
     }
 
-    if (mode === "yearly") {
-      start = date.getFullYear() + "-01-01";
-      end = date.getFullYear() + "-12-31";
+    function pick(c, btn) {
+      document.querySelectorAll("#chips .chip").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      document.getElementById("note").value = c;
     }
 
-    const items = transactions.filter(
-      t => t.date >= start && t.date <= end
-    );
+    document.getElementById("entryForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("amount").value);
+      const date = document.getElementById("date").value || today();
+      const note = document.getElementById("note").value.trim() || (kind === "income" ? "විකුණුම්" : "වියදම");
+      if (!amount || amount <= 0) return;
+      rows.push({ id: Date.now(), date, kind, note, amount });
+      save();
+      document.getElementById("amount").value = "";
+      document.getElementById("msg").textContent = "✓ සුරකින ලදී";
+      setTimeout(() => document.getElementById("msg").textContent = "", 1600);
+      render();
+    });
 
-    const result = totals(items);
-
-    $("reportIncome").textContent = "LKR " + money(result.income);
-    $("reportExpense").textContent = "LKR " + money(result.expense);
-    $("reportProfit").textContent = "LKR " + money(result.profit);
-  }
-
-  function formatDate(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  }
-
-  function renderHistory(filter = "") {
-    const container = $("history");
-    container.innerHTML = "";
-
-    const items = [...transactions]
-      .filter(t => !filter || t.date === filter)
-      .sort((a, b) => b.date.localeCompare(a.date));
-
-    if (items.length === 0) {
-      container.textContent = "ගනුදෙනු නොමැත.";
-      return;
+    function setTf(t) {
+      tf = t;
+      document.querySelectorAll(".pill").forEach(b => b.classList.toggle("on", b.dataset.tf === t));
+      renderReport();
     }
 
-    items.forEach(t => {
-      const div = document.createElement("div");
-      div.className = "history-item";
-
-      const details = document.createElement("div");
-
-      const name = document.createElement("strong");
-      name.textContent = t.category;
-
-      const info = document.createElement("p");
-      info.className = "muted";
-      info.textContent = t.date + " | " +
-        (t.type === "income" ? "ආදායම" : "වියදම");
-
-      const amount = document.createElement("p");
-      amount.textContent = "LKR " + money(t.amount);
-      amount.className = t.type === "income"
-        ? "income"
-        : "expense";
-
-      details.append(name, info, amount);
-
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.textContent = "Delete";
-
-      deleteButton.addEventListener("click", () => {
-        if (!confirm("මෙම ගනුදෙනුව මකා දමන්නද?")) return;
-
-        transactions = transactions.filter(
-          item => item.id !== t.id
-        );
-
-        saveData();
-        refresh();
+    function buckets() {
+      const now = new Date();
+      const out = [];
+      if (tf === "daily") {
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now); d.setDate(now.getDate() - i);
+          const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+          out.push({ label: k.slice(5), match: r => r.date === k, inc: 0, exp: 0 });
+        }
+      } else if (tf === "weekly") {
+        for (let w = 3; w >= 0; w--) {
+          const end = new Date(now); end.setDate(now.getDate() - w * 7);
+          const start = new Date(end); start.setDate(end.getDate() - 6);
+          const s = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,"0")}-${String(start.getDate()).padStart(2,"0")}`;
+          const e = `${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}-${String(end.getDate()).padStart(2,"0")}`;
+          out.push({ label: `S${4-w}`, match: r => r.date >= s && r.date <= e, inc: 0, exp: 0 });
+        }
+      } else if (tf === "monthly") {
+        for (let m = 5; m >= 0; m--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
+          const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+          out.push({ label: k.slice(2), match: r => (r.date || "").startsWith(k), inc: 0, exp: 0 });
+        }
+      } else {
+        const y0 = now.getFullYear();
+        for (let y = y0 - 2; y <= y0; y++) {
+          out.push({ label: String(y), match: r => (r.date || "").startsWith(String(y)), inc: 0, exp: 0 });
+        }
+      }
+      rows.forEach(r => {
+        const b = out.find(x => x.match(r));
+        if (b) { if (r.kind === "income") b.inc += Number(r.amount) || 0; else b.exp += Number(r.amount) || 0; }
       });
-
-      div.append(details, deleteButton);
-      container.appendChild(div);
-    });
-  }
-
-  function refresh() {
-    showToday();
-    showReport("daily");
-    renderHistory($("filterDate").value);
-  }
-
-  $("transactionForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    const date = $("date").value;
-    const type = $("type").value;
-    const category = $("category").value.trim();
-    const amount = Number($("amount").value);
-
-    if (!date || !category || !Number.isFinite(amount) || amount <= 0) {
-      $("message").textContent = "කරුණාකර නිවැරදි තොරතුරු ඇතුළත් කරන්න.";
-      return;
+      return out;
     }
 
-    transactions.push({
-      id: Date.now().toString() + Math.random().toString(16).slice(2),
-      date,
-      type,
-      category,
-      amount
-    });
+    function draw(list) {
+      const c = document.getElementById("chart");
+      const rect = c.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.max(1, rect.width * dpr);
+      c.height = Math.max(1, rect.height * dpr);
+      const ctx = c.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
 
-    try {
-      saveData();
-    } catch (error) {
-      transactions.pop();
-      $("message").textContent =
-        "Data Save කිරීමට නොහැකි විය. Storage ඉඩ පරීක්ෂා කරන්න.";
-      return;
+      const vals = list.flatMap(b => [b.inc, b.exp, b.inc - b.exp]);
+      const maxV = Math.max(100, ...vals);
+      const minV = Math.min(0, ...vals);
+      const span = Math.max(1, maxV - minV);
+      const pL = 10, pR = 10, pT = 14, pB = 24, pW = w - pL - pR, pH = h - pT - pB;
+      const x = i => pL + (list.length === 1 ? pW / 2 : (i / (list.length - 1)) * pW);
+      const y = v => pT + (1 - (v - minV) / span) * pH;
+
+      const line = (fn, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+        list.forEach((b, i) => i === 0 ? ctx.moveTo(x(i), y(fn(b))) : ctx.lineTo(x(i), y(fn(b))));
+        ctx.stroke();
+      };
+      line(b => b.inc, "#15803d");
+      line(b => b.exp, "#dc2626");
+      line(b => b.inc - b.exp, "#1d4ed8");
+
+      ctx.fillStyle = "#475569"; ctx.font = "11px Arial"; ctx.textAlign = "center";
+      list.forEach((b, i) => ctx.fillText(b.label, x(i), h - 6));
     }
 
-    $("transactionForm").reset();
-    $("date").value = today();
+    function renderReport() {
+      const list = buckets();
+      const inc = list.reduce((a, b) => a + b.inc, 0);
+      const exp = list.reduce((a, b) => a + b.exp, 0);
+      document.getElementById("rInc").textContent = rs(inc);
+      document.getElementById("rExp").textContent = rs(exp);
+      document.getElementById("rPro").textContent = rs(inc - exp);
+      draw(list);
+    }
 
-    $("message").textContent = "ගනුදෙනුව සාර්ථකව Save කළා.";
-    refresh();
-  });
+    function render() {
+      const td = today();
+      const todayRows = rows.filter(r => r.date === td);
+      const inc = todayRows.filter(r => r.kind === "income").reduce((a, b) => a + Number(b.amount), 0);
+      const exp = todayRows.filter(r => r.kind === "expense").reduce((a, b) => a + Number(b.amount), 0);
+      document.getElementById("tInc").textContent = rs(inc);
+      document.getElementById("tExp").textContent = rs(exp);
+      document.getElementById("tPro").textContent = rs(inc - exp);
 
-  $("dailyBtn").addEventListener("click", () => showReport("daily"));
-  $("weeklyBtn").addEventListener("click", () => showReport("weekly"));
-  $("monthlyBtn").addEventListener("click", () => showReport("monthly"));
-  $("yearlyBtn").addEventListener("click", () => showReport("yearly"));
+      renderReport();
 
-  $("filterDate").addEventListener("change", () => {
-    renderHistory($("filterDate").value);
-  });
+      const el = document.getElementById("list");
+      const sorted = [...rows].sort((a, b) => b.id - a.id).slice(0, 25);
+      el.innerHTML = sorted.length ? sorted.map(r => `
+        <div class="item">
+          <div>
+            <strong>${r.note}</strong><br>
+            <small>${r.date}</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <strong class="${r.kind === "income" ? "inc" : "exp"}">${r.kind === "income" ? "+" : "-"}${rs(r.amount)}</strong>
+            <button type="button" class="del" onclick="delRow(${r.id})">✕</button>
+          </div>
+        </div>
+      `).join("") : "<small>සටහන් නැත.</small>";
+    }
 
-  $("showAllBtn").addEventListener("click", () => {
-    $("filterDate").value = "";
-    renderHistory();
-  });
+    function delRow(id) {
+      rows = rows.filter(r => r.id !== id);
+      save();
+      render();
+    }
 
-  $("exportBtn").addEventListener("click", () => {
-    const header = ["Date", "Type", "Category", "Amount"];
+    function clearAll() {
+      if (!confirm("සියලු සටහන් මකන්නද?")) return;
+      rows = [];
+      save();
+      render();
+    }
 
-    const rows = transactions.map(t => [
-      t.date,
-      t.type,
-      t.category,
-      t.amount
-    ]);
+    function exportCSV() {
+      const lines = [["Date", "Type", "Note", "Amount"], ...rows.map(r => [r.date, r.kind, r.note, r.amount])];
+      const csv = lines.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Bimsara_Stores_${today()}.csv`;
+      a.click();
+    }
 
-    const csv = [header, ...rows]
-      .map(row => row.map(value =>
-        '"' + String(value).replace(/"/g, '""') + '"'
-      ).join(","))
-      .join("\r\n");
+    load();
+    document.getElementById("date").value = today();
+    setKind("income");
+    render();
+    window.addEventListener("resize", renderReport);
 
-    const blob = new Blob(
-      ["\uFEFF" + csv],
-      { type: "text/csv;charset=utf-8;" }
-    );
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    }
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "Bimsara_Stores_Backup.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
-  });
-
-  $("date").value = today();
-  $("reportDate").value = today();
-
-  loadData();
-  refresh();
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .catch(error => console.error("Service Worker:", error));
-    });
-  }
-
-  function updateConnectionStatus() {
-    $("connectionStatus").textContent = navigator.onLine
-      ? "Online / Offline Ready"
-      : "Offline Mode";
-  }
-
-  window.addEventListener("online", updateConnectionStatus);
-  window.addEventListener("offline", updateConnectionStatus);
-  updateConnectionStatus();
-</script>
-
+    const updNet = () => {
+      const el = document.getElementById("netBadge");
+      el.textContent = navigator.onLine ? "Online Ready" : "Offline Mode";
+    };
+    window.addEventListener("online", updNet);
+    window.addEventListener("offline", updNet);
+    updNet();
+  </script>
 </body>
 </html>
