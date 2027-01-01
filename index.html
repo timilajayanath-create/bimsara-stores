@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>BIMSARA STORES - Profit Tracker</title>
+
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Bimsara Stores offline profit tracker">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 15px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    header {
+      background: #0f172a;
+      color: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .card {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px #0000000d;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+    }
+
+    button {
+      background: #0f172a;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    button:active {
+      opacity: 0.8;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .summary div {
+      padding: 14px 8px;
+      border-radius: 10px;
+      text-align: center;
+      background: #e2e8f0;
+    }
+
+    .summary strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .summary span {
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .income { color: #15803d; }
+    .expense { color: #dc2626; }
+    .profit { color: #1d4ed8; }
+
+    .history-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .history-item button {
+      width: auto;
+      margin: 0;
+      background: #dc2626;
+      padding: 7px 12px;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .backup-btn {
+      background: #0369a1;
+    }
+
+    #message {
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 500px) {
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <h1>BIMSARA STORES</h1>
+    <p>Daily Profit Tracker</p>
+    <p id="connectionStatus" class="muted" style="color:#cbd5e1">
+      App Status
+    </p>
+  </header>
+
+  <section class="card">
+    <h2>නව ගනුදෙනුවක් ඇතුළත් කරන්න</h2>
+
+    <form id="transactionForm">
+
+      <label for="date">දිනය</label>
+      <input type="date" id="date" required>
+
+      <label for="type">ගනුදෙනු වර්ගය</label>
+      <select id="type">
+        <option value="income">ආදායම (Income)</option>
+        <option value="expense">වියදම (Expense)</option>
+      </select>
+
+      <label for="category">වර්ගය / විස්තරය</label>
+      <input
+        type="text"
+        id="category"
+        placeholder="උදා: භාණ්ඩ විකුණුම් / ප්‍රවාහන"
+        required
+      >
+
+      <label for="amount">මුදල (LKR)</label>
+      <input
+        type="number"
+        id="amount"
+        min="0.01"
+        step="0.01"
+        placeholder="0.00"
+        required
+      >
+
+      <button type="submit">ගනුදෙනුව Save කරන්න</button>
+    </form>
+
+    <p id="message" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>අද දවසේ සාරාංශය</h2>
+
+    <div class="summary">
+      <div>
+        <strong>ආදායම</strong>
+        <span class="income" id="todayIncome">0.00</span>
+      </div>
+
+      <div>
+        <strong>වියදම</strong>
+        <span class="expense" id="todayExpense">0.00</span>
+      </div>
+
+      <div>
+        <strong>ශුද්ධ වෙනස</strong>
+        <span class="profit" id="todayProfit">0.00</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>වාර්තා</h2>
+
+    <label for="reportDate">දිනය තෝරන්න</label>
+    <input type="date" id="reportDate">
+
+    <button type="button" id="dailyBtn">දෛනික වාර්තාව</button>
+    <button type="button" id="weeklyBtn">දින 7ක වාර්තාව</button>
+    <button type="button" id="monthlyBtn">මාසික වාර්තාව</button>
+    <button type="button" id="yearlyBtn">වාර්ෂික වාර්තාව</button>
+
+    <div style="margin-top:18px">
+      <p>ආදායම: <strong id="reportIncome">0.00</strong></p>
+      <p>වියදම: <strong id="reportExpense">0.00</strong></p>
+      <p>ශුද්ධ වෙනස: <strong id="reportProfit">0.00</strong></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>ගනුදෙනු ඉතිහාසය</h2>
+
+    <label for="filterDate">දිනය අනුව Filter කරන්න</label>
+    <input type="date" id="filterDate">
+
+    <button type="button" id="showAllBtn">සියලු ගනුදෙනු</button>
+
+    <div id="history"></div>
+  </section>
+
+  <section class="card">
+    <h2>Data Backup</h2>
+
+    <p class="muted">
+      ඔබගේ ගනුදෙනු CSV file එකක් ලෙස Export කර තබාගන්න.
+    </p>
+
+    <button type="button" class="backup-btn" id="exportBtn">
+      CSV Backup Download
+    </button>
+  </section>
+
+</div>
+
+<script>
+  const STORAGE_KEY = "bimsara_stores_profit_tracker_v1";
+
+  let transactions = [];
+
+  const $ = id => document.getElementById(id);
+
+  function today() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now.getTime() - offset)
+      .toISOString()
+      .slice(0, 10);
+  }
+
+  function money(value) {
+    return Number(value).toLocaleString("en-LK", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function loadData() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+
+      transactions = Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      transactions = [];
+      alert("Data කියවීමේ ගැටලුවක් තිබේ.");
+    }
+  }
+
+  function saveData() {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(transactions)
+    );
+  }
+
+  function totals(items) {
+    const income = items
+      .filter(t => t.type === "income")
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const expense = items
+      .filter(t => t.type === "expense")
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    return {
+      income,
+      expense,
+      profit: income - expense
+    };
+  }
+
+  function showToday() {
+    const selected = today();
+
+    const items = transactions.filter(
+      t => t.date === selected
+    );
+
+    const result = totals(items);
+
+    $("todayIncome").textContent = money(result.income);
+    $("todayExpense").textContent = money(result.expense);
+    $("todayProfit").textContent = money(result.profit);
+  }
+
+  function showReport(mode) {
+    const selected = $("reportDate").value || today();
+    const date = new Date(selected + "T00:00:00");
+
+    let start;
+    let end;
+
+    if (mode === "daily") {
+      start = selected;
+      end = selected;
+    }
+
+    if (mode === "weekly") {
+      const first = new Date(date);
+      first.setDate(first.getDate() - 6);
+
+      start = formatDate(first);
+      end = selected;
+    }
+
+    if (mode === "monthly") {
+      start = selected.slice(0, 7) + "-01";
+
+      const last = new Date(
+        date.getFullYear(),
+        date.getMonth() + 1,
+        0
+      );
+
+      end = formatDate(last);
+    }
+
+    if (mode === "yearly") {
+      start = date.getFullYear() + "-01-01";
+      end = date.getFullYear() + "-12-31";
+    }
+
+    const items = transactions.filter(
+      t => t.date >= start && t.date <= end
+    );
+
+    const result = totals(items);
+
+    $("reportIncome").textContent = "LKR " + money(result.income);
+    $("reportExpense").textContent = "LKR " + money(result.expense);
+    $("reportProfit").textContent = "LKR " + money(result.profit);
+  }
+
+  function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function renderHistory(filter = "") {
+    const container = $("history");
+    container.innerHTML = "";
+
+    const items = [...transactions]
+      .filter(t => !filter || t.date === filter)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    if (items.length === 0) {
+      container.textContent = "ගනුදෙනු නොමැත.";
+      return;
+    }
+
+    items.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+
+      const details = document.createElement("div");
+
+      const name = document.createElement("strong");
+      name.textContent = t.category;
+
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent = t.date + " | " +
+        (t.type === "income" ? "ආදායම" : "වියදම");
+
+      const amount = document.createElement("p");
+      amount.textContent = "LKR " + money(t.amount);
+      amount.className = t.type === "income"
+        ? "income"
+        : "expense";
+
+      details.append(name, info, amount);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete";
+
+      deleteButton.addEventListener("click", () => {
+        if (!confirm("මෙම ගනුදෙනුව මකා දමන්නද?")) return;
+
+        transactions = transactions.filter(
+          item => item.id !== t.id
+        );
+
+        saveData();
+        refresh();
+      });
+
+      div.append(details, deleteButton);
+      container.appendChild(div);
+    });
+  }
+
+  function refresh() {
+    showToday();
+    showReport("daily");
+    renderHistory($("filterDate").value);
+  }
+
+  $("transactionForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const date = $("date").value;
+    const type = $("type").value;
+    const category = $("category").value.trim();
+    const amount = Number($("amount").value);
+
+    if (!date || !category || !Number.isFinite(amount) || amount <= 0) {
+      $("message").textContent = "කරුණාකර නිවැරදි තොරතුරු ඇතුළත් කරන්න.";
+      return;
+    }
+
+    transactions.push({
+      id: Date.now().toString() + Math.random().toString(16).slice(2),
+      date,
+      type,
+      category,
+      amount
+    });
+
+    try {
+      saveData();
+    } catch (error) {
+      transactions.pop();
+      $("message").textContent =
+        "Data Save කිරීමට නොහැකි විය. Storage ඉඩ පරීක්ෂා කරන්න.";
+      return;
+    }
+
+    $("transactionForm").reset();
+    $("date").value = today();
+
+    $("message").textContent = "ගනුදෙනුව සාර්ථකව Save කළා.";
+    refresh();
+  });
+
+  $("dailyBtn").addEventListener("click", () => showReport("daily"));
+  $("weeklyBtn").addEventListener("click", () => showReport("weekly"));
+  $("monthlyBtn").addEventListener("click", () => showReport("monthly"));
+  $("yearlyBtn").addEventListener("click", () => showReport("yearly"));
+
+  $("filterDate").addEventListener("change", () => {
+    renderHistory($("filterDate").value);
+  });
+
+  $("showAllBtn").addEventListener("click", () => {
+    $("filterDate").value = "";
+    renderHistory();
+  });
+
+  $("exportBtn").addEventListener("click", () => {
+    const header = ["Date", "Type", "Category", "Amount"];
+
+    const rows = transactions.map(t => [
+      t.date,
+      t.type,
+      t.category,
+      t.amount
+    ]);
+
+    const csv = [header, ...rows]
+      .map(row => row.map(value =>
+        '"' + String(value).replace(/"/g, '""') + '"'
+      ).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(
+      ["\uFEFF" + csv],
+      { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Bimsara_Stores_Backup.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  });
+
+  $("date").value = today();
+  $("reportDate").value = today();
+
+  loadData();
+  refresh();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(error => console.error("Service Worker:", error));
+    });
+  }
+
+  function updateConnectionStatus() {
+    $("connectionStatus").textContent = navigator.onLine
+      ? "Online / Offline Ready"
+      : "Offline Mode";
+  }
+
+  window.addEventListener("online", updateConnectionStatus);
+  window.addEventListener("offline", updateConnectionStatus);
+  updateConnectionStatus();
+</script>
+
+</body>
+</html>
