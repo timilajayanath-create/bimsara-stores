@@ -1,4 +1,4 @@
-const CACHE_NAME = "bimsara-stores-ui-v1";
+const CACHE_NAME = "bimsara-stores-tabs-v1";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", event => {
