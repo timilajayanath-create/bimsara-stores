@@ -28,7 +28,11 @@
         .tab-view { display: none; }
         .tab-view.active { display: block; }
         .card { background: var(--card); border-radius: 20px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
-        .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .day-picker-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+        .day-picker-input { flex: 1; padding: 10px 12px; font-size: 14px; font-weight: 700; border: 2px solid var(--border); border-radius: 12px; background: #fff; color: var(--text); }
+        .mini-btn { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 800; color: var(--dark); cursor: pointer; white-space: nowrap; }
+        .mini-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
         .kpi-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
         .kpi-card { border-radius: 18px; padding: 14px; }
         .kpi-sale { background: var(--sale-bg); color: #14532d; }
@@ -83,13 +87,20 @@
 
         <main class="content">
             <section id="tab-home" class="tab-view active">
-                <div class="section-label"><span>අද සාරාංශය</span><span id="todayDateLabel"></span></div>
+                <div class="section-label">
+                    <span id="summaryTitle">අද සාරාංශය</span>
+                    <span id="selectedDateLabel"></span>
+                </div>
+                <div class="day-picker-bar">
+                    <input type="date" id="summaryDatePicker" class="day-picker-input" onchange="setSummaryDate(this.value)">
+                    <button type="button" id="btnTodayQuick" class="mini-btn active" onclick="setSummaryDate(localDate())">අද</button>
+                </div>
                 <div class="kpi-grid-2">
-                    <div class="kpi-card kpi-sale"><div>අද ආදායම</div><div class="kpi-amount" id="homeTodaySales">Rs. 0</div></div>
-                    <div class="kpi-card kpi-expense"><div>අද වියදම</div><div class="kpi-amount" id="homeTodayExpenses">Rs. 0</div></div>
+                    <div class="kpi-card kpi-sale"><div id="saleLabel">අද ආදායම</div><div class="kpi-amount" id="homeTodaySales">Rs. 0</div></div>
+                    <div class="kpi-card kpi-expense"><div id="expenseLabel">අද වියදම</div><div class="kpi-amount" id="homeTodayExpenses">Rs. 0</div></div>
                 </div>
                 <div class="kpi-profit" id="homeProfitCard">
-                    <div><div>අද ශුද්ධ ලාභය</div><small style="opacity:.75">ආදායම - වියදම</small></div>
+                    <div><div id="profitLabel">අද ශුද්ධ ලාභය</div><small style="opacity:.75">ආදායම - වියදම</small></div>
                     <div class="kpi-amount" id="homeTodayProfit">Rs. 0</div>
                 </div>
                 <div class="card">
@@ -135,6 +146,10 @@
             </section>
 
             <section id="tab-history" class="tab-view">
+                <div class="day-picker-bar">
+                    <input type="date" id="historyDateFilter" class="day-picker-input" onchange="renderHistory()">
+                    <button type="button" class="mini-btn" onclick="clearHistoryDate()">සියල්ල</button>
+                </div>
                 <button type="button" class="btn-secondary" onclick="exportCSV()">⬇ Backup CSV</button>
                 <div id="historyList"></div>
             </section>
@@ -158,6 +173,7 @@
         let transactions = [];
         let currentType = "sale";
         let currentTimeframe = "daily";
+        let summaryDate = "";
 
         const toast = msg => {
             const el = document.getElementById("toast");
@@ -173,8 +189,16 @@
             if (!val) return localDate();
             if (val instanceof Date && !isNaN(val.getTime())) return localDate(val);
             const s = String(val).trim();
-            const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
-            if (isoMatch) return isoMatch[1];
+
+            const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                // Handle UTC midnight shift if ISO has Z or +00:00
+                if (/T00:00:00(\.000)?(Z|\+00:00)$/i.test(s)) {
+                    const utcD = new Date(s);
+                    if (!isNaN(utcD.getTime())) return localDate(utcD);
+                }
+                return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+            }
 
             const months = {
                 jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
@@ -228,8 +252,15 @@
             document.getElementById(id).classList.add("active");
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
             if (id === "tab-home") renderHome();
-            if (id === "tab-reports") renderReports();
+            if (id === "tab-reports") requestAnimationFrame(renderReports);
             if (id === "tab-history") renderHistory();
+        }
+
+        function setSummaryDate(val) {
+            summaryDate = normalizeDate(val || localDate());
+            document.getElementById("summaryDatePicker").value = summaryDate;
+            document.getElementById("txDate").value = summaryDate;
+            renderHome();
         }
 
         function selectTxType(type) {
@@ -251,7 +282,7 @@
         document.getElementById("txForm").addEventListener("submit", e => {
             e.preventDefault();
             const amount = Number(document.getElementById("txAmount").value);
-            const date = normalizeDate(document.getElementById("txDate").value || localDate());
+            const date = normalizeDate(document.getElementById("txDate").value || summaryDate || localDate());
             const note = document.getElementById("txNote").value.trim() || (currentType === "sale" ? "විකුණුම්" : "වියදම");
             if (!amount || amount <= 0) return;
 
@@ -259,6 +290,8 @@
             saveLocal();
             document.getElementById("txAmount").value = "";
             toast("✓ Offline save වුණා");
+            summaryDate = date;
+            document.getElementById("summaryDatePicker").value = date;
             renderHome();
             if (navigator.onLine) pushUnsynced();
         });
@@ -307,11 +340,20 @@
         }
 
         function renderHome() {
-            const td = localDate();
-            document.getElementById("todayDateLabel").textContent = td;
-            const todayRows = transactions.filter(t => normalizeDate(t.date) === td);
-            const s = todayRows.filter(t => normalizeType(t.type) === "sale").reduce((a,b)=>a+Number(b.amount||0),0);
-            const e = todayRows.filter(t => normalizeType(t.type) === "expense").reduce((a,b)=>a+Number(b.amount||0),0);
+            const targetDate = summaryDate || localDate();
+            const isToday = targetDate === localDate();
+            document.getElementById("summaryTitle").textContent = isToday ? "අද සාරාංශය" : "තේරූ දින සාරාංශය";
+            document.getElementById("selectedDateLabel").textContent = targetDate;
+            document.getElementById("btnTodayQuick").classList.toggle("active", isToday);
+
+            const prefix = isToday ? "අද " : `${targetDate} `;
+            document.getElementById("saleLabel").textContent = prefix + "ආදායම";
+            document.getElementById("expenseLabel").textContent = prefix + "වියදම";
+            document.getElementById("profitLabel").textContent = prefix + "ශුද්ධ ලාභය";
+
+            const dayRows = transactions.filter(t => normalizeDate(t.date) === targetDate);
+            const s = dayRows.filter(t => normalizeType(t.type) === "sale").reduce((a,b)=>a+Number(b.amount||0),0);
+            const e = dayRows.filter(t => normalizeType(t.type) === "expense").reduce((a,b)=>a+Number(b.amount||0),0);
             document.getElementById("homeTodaySales").textContent = fmt(s);
             document.getElementById("homeTodayExpenses").textContent = fmt(e);
             document.getElementById("homeTodayProfit").textContent = fmt(s - e);
@@ -344,9 +386,9 @@
             document.getElementById("repProfitCard").classList.toggle("negative", ts - te < 0);
 
             const c = document.getElementById("trendChart"), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-            c.width = Math.max(1, r.width*dpr); c.height = Math.max(1, r.height*dpr);
-            const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
-            const w = r.width, h = r.height; ctx.clearRect(0,0,w,h);
+            const w = Math.max(1, r.width), h = Math.max(1, r.height);
+            c.width = Math.max(1, Math.round(w*dpr)); c.height = Math.max(1, Math.round(h*dpr));
+            const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0,0,w,h);
             const vals = buckets.flatMap(b=>[b.s,b.e,b.s-b.e]);
             const maxV = Math.max(100,...vals), minV = Math.min(0,...vals), span = Math.max(1,maxV-minV);
             const x = i => 10 + (buckets.length===1 ? (w-20)/2 : (i/(buckets.length-1))*(w-20));
@@ -357,8 +399,17 @@
             buckets.forEach((b,i)=>ctx.fillText(b.label,x(i),h-6));
         }
 
+        function clearHistoryDate() {
+            document.getElementById("historyDateFilter").value = "";
+            renderHistory();
+        }
+
         function renderHistory() {
-            const list = [...transactions].sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,40);
+            const filterDate = document.getElementById("historyDateFilter").value;
+            const filtered = filterDate
+                ? transactions.filter(t => normalizeDate(t.date) === filterDate)
+                : transactions;
+            const list = [...filtered].sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,50);
             document.getElementById("historyList").innerHTML = list.map(t => {
                 const tp = normalizeType(t.type);
                 return `
@@ -378,7 +429,9 @@
         }
 
         loadLocal();
-        document.getElementById("txDate").value = localDate();
+        summaryDate = localDate();
+        document.getElementById("summaryDatePicker").value = summaryDate;
+        document.getElementById("txDate").value = summaryDate;
         selectTxType("sale");
         renderHome();
         updateSyncUI();
