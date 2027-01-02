@@ -169,10 +169,38 @@
         const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
         const fmt = n => (n < 0 ? "-Rs. " : "Rs. ") + Math.round(Math.abs(n)).toLocaleString("en-US");
 
+        function normalizeDate(val) {
+            if (!val) return localDate();
+            const s = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const d = new Date(s);
+            return isNaN(d.getTime()) ? s.slice(0, 10) : localDate(d);
+        }
+
+        function normalizeType(val) {
+            const t = String(val || "").trim().toLowerCase();
+            if (t === "expense" || t === "expenses" || t === "වියදම") return "expense";
+            return "sale";
+        }
+
+        function normalizeTx(t) {
+            return {
+                ...t,
+                id: Number(t.id) || t.id || Date.now(),
+                date: normalizeDate(t.date),
+                type: normalizeType(t.type),
+                amount: Number(String(t.amount ?? 0).replace(/,/g, "")) || 0,
+                note: String(t.note || ""),
+                synced: Boolean(t.synced)
+            };
+        }
+
         function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); updateSyncUI(); }
         function loadLocal() {
-            try { const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); transactions = Array.isArray(r) ? r : []; }
-            catch { transactions = []; }
+            try {
+                const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                transactions = Array.isArray(r) ? r.map(normalizeTx) : [];
+            } catch { transactions = []; }
         }
 
         function updateSyncUI() {
@@ -210,11 +238,11 @@
         document.getElementById("txForm").addEventListener("submit", e => {
             e.preventDefault();
             const amount = Number(document.getElementById("txAmount").value);
-            const date = document.getElementById("txDate").value || localDate();
+            const date = normalizeDate(document.getElementById("txDate").value || localDate());
             const note = document.getElementById("txNote").value.trim() || (currentType === "sale" ? "විකුණුම්" : "වියදම");
             if (!amount || amount <= 0) return;
 
-            transactions.push({ id: Date.now(), date, type: currentType, amount, note, synced: false });
+            transactions.push(normalizeTx({ id: Date.now(), date, type: currentType, amount, note, synced: false }));
             saveLocal();
             document.getElementById("txAmount").value = "";
             toast("✓ Offline save වුණා");
@@ -233,8 +261,8 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(unsynced)
                 });
-                const ids = new Set(unsynced.map(x => x.id));
-                transactions = transactions.map(t => ids.has(t.id) ? { ...t, synced: true } : t);
+                const ids = new Set(unsynced.map(x => String(x.id)));
+                transactions = transactions.map(t => ids.has(String(t.id)) ? { ...t, synced: true } : t);
                 saveLocal();
                 document.getElementById("syncMeta").textContent = "Synced: " + new Date().toLocaleTimeString().slice(0,5);
                 toast("✓ Sheet එකට upload වුණා");
@@ -246,11 +274,16 @@
         async function pullFromSheet() {
             if (!SHEET_URL.startsWith("https://")) return toast("SHEET_URL දාන්න");
             try {
-                const res = await fetch(SHEET_URL, { cache: "no-store" });
+                const sep = SHEET_URL.includes("?") ? "&" : "?";
+                const res = await fetch(`${SHEET_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
                 const remote = await res.json();
                 if (!Array.isArray(remote)) return;
-                const map = new Map(transactions.map(t => [String(t.id), { ...t, synced: true }]));
-                remote.forEach(r => map.set(String(r.id), { ...r, amount: Number(r.amount) || 0, synced: true }));
+                const map = new Map(transactions.map(t => [String(t.id), normalizeTx({ ...t, synced: true })]));
+                remote.forEach(r => {
+                    if (r && r.id !== undefined && r.id !== "") {
+                        map.set(String(r.id), normalizeTx({ ...r, synced: true }));
+                    }
+                });
                 transactions = Array.from(map.values());
                 saveLocal();
                 renderHome(); renderReports(); renderHistory();
@@ -263,9 +296,9 @@
         function renderHome() {
             const td = localDate();
             document.getElementById("todayDateLabel").textContent = td;
-            const todayRows = transactions.filter(t => t.date === td);
-            const s = todayRows.filter(t => t.type === "sale").reduce((a,b)=>a+Number(b.amount||0),0);
-            const e = todayRows.filter(t => t.type === "expense").reduce((a,b)=>a+Number(b.amount||0),0);
+            const todayRows = transactions.filter(t => normalizeDate(t.date) === td);
+            const s = todayRows.filter(t => normalizeType(t.type) === "sale").reduce((a,b)=>a+Number(b.amount||0),0);
+            const e = todayRows.filter(t => normalizeType(t.type) === "expense").reduce((a,b)=>a+Number(b.amount||0),0);
             document.getElementById("homeTodaySales").textContent = fmt(s);
             document.getElementById("homeTodayExpenses").textContent = fmt(e);
             document.getElementById("homeTodayProfit").textContent = fmt(s - e);
@@ -282,15 +315,15 @@
             const now = new Date();
             const buckets = [];
             if (currentTimeframe === "daily") {
-                for (let i=6; i>=0; i--) { const d=new Date(now); d.setDate(now.getDate()-i); const k=localDate(d); buckets.push({label:k.slice(5), m:t=>t.date===k, s:0, e:0}); }
+                for (let i=6; i>=0; i--) { const d=new Date(now); d.setDate(now.getDate()-i); const k=localDate(d); buckets.push({label:k.slice(5), m:t=>normalizeDate(t.date)===k, s:0, e:0}); }
             } else if (currentTimeframe === "weekly") {
-                for (let w=3; w>=0; w--) { const end=new Date(now); end.setDate(now.getDate()-w*7); const start=new Date(end); start.setDate(end.getDate()-6); const s=localDate(start), e=localDate(end); buckets.push({label:`S${4-w}`, m:t=>t.date>=s&&t.date<=e, s:0, e:0}); }
+                for (let w=3; w>=0; w--) { const end=new Date(now); end.setDate(now.getDate()-w*7); const start=new Date(end); start.setDate(end.getDate()-6); const s=localDate(start), e=localDate(end); buckets.push({label:`S${4-w}`, m:t=>{const dt=normalizeDate(t.date); return dt>=s&&dt<=e;}, s:0, e:0}); }
             } else if (currentTimeframe === "monthly") {
-                for (let m=5; m>=0; m--) { const d=new Date(now.getFullYear(), now.getMonth()-m, 1); const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; buckets.push({label:k.slice(2), m:t=>(t.date||"").startsWith(k), s:0, e:0}); }
+                for (let m=5; m>=0; m--) { const d=new Date(now.getFullYear(), now.getMonth()-m, 1); const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; buckets.push({label:k.slice(2), m:t=>normalizeDate(t.date).startsWith(k), s:0, e:0}); }
             } else {
-                const y0=now.getFullYear(); for (let y=y0-2; y<=y0; y++) buckets.push({label:String(y), m:t=>(t.date||"").startsWith(String(y)), s:0, e:0});
+                const y0=now.getFullYear(); for (let y=y0-2; y<=y0; y++) buckets.push({label:String(y), m:t=>normalizeDate(t.date).startsWith(String(y)), s:0, e:0});
             }
-            transactions.forEach(t => { const b=buckets.find(x=>x.m(t)); if(b){ const amt=Number(t.amount||0); if(t.type==="sale") b.s+=amt; else b.e+=amt; } });
+            transactions.forEach(t => { const b=buckets.find(x=>x.m(t)); if(b){ const amt=Number(t.amount||0); if(normalizeType(t.type)==="sale") b.s+=amt; else b.e+=amt; } });
             const ts = buckets.reduce((a,b)=>a+b.s,0), te = buckets.reduce((a,b)=>a+b.e,0);
             document.getElementById("repTotalSales").textContent = fmt(ts);
             document.getElementById("repTotalExpenses").textContent = fmt(te);
@@ -312,17 +345,20 @@
         }
 
         function renderHistory() {
-            const list = [...transactions].sort((a,b)=>b.id-a.id).slice(0,40);
-            document.getElementById("historyList").innerHTML = list.map(t => `
+            const list = [...transactions].sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,40);
+            document.getElementById("historyList").innerHTML = list.map(t => {
+                const tp = normalizeType(t.type);
+                return `
                 <div class="tx-item">
-                    <div><strong>${t.note}</strong><div style="font-size:12px;color:#64748b">${t.date} · ${t.synced?"Synced":"Pending"}</div></div>
-                    <div class="tx-amount ${t.type}">${t.type==="sale"?"+":"-"}${fmt(Number(t.amount||0))}</div>
+                    <div><strong>${t.note}</strong><div style="font-size:12px;color:#64748b">${normalizeDate(t.date)} · ${t.synced?"Synced":"Pending"}</div></div>
+                    <div class="tx-amount ${tp}">${tp==="sale"?"+":"-"}${fmt(Number(t.amount||0))}</div>
                 </div>
-            `).join("") || "<p style='color:#64748b'>සටහන් නැත</p>";
+            `;
+            }).join("") || "<p style='color:#64748b'>සටහන් නැත</p>";
         }
 
         function exportCSV() {
-            const rows = [["id","date","type","amount","note"], ...transactions.map(t=>[t.id,t.date,t.type,t.amount,t.note])];
+            const rows = [["id","date","type","amount","note"], ...transactions.map(t=>[t.id,normalizeDate(t.date),normalizeType(t.type),t.amount,t.note])];
             const a = document.createElement("a");
             a.href = URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")], {type:"text/csv;charset=utf-8;"}));
             a.download = `Bimsara_${localDate()}.csv`; a.click();
