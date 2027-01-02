@@ -151,7 +151,7 @@
 
     <script>
         const SHEET_URL = "https://script.google.com/macros/s/AKfycbzDCGClXBODAKGl0LNHbZR04q06uF6BJnZXEKwXDwKaXaBmDFc1u1qxG_HfInFd6YqxcA/exec";
-        const STORAGE_KEY = "bimsara_stores_sync_v3";
+        const STORAGE_KEY = "bimsara_stores_sync_v4";
         const SALE_CATS = ["දෛනික විකුණුම්", "නය එකතු කිරීම්", "වෙනත් ආදායම්"];
         const EXPENSE_CATS = ["බඩු ගැනීම", "විදුලි බිල", "ප්‍රවාහන", "කඩේ කුලී", "වෙනත්"];
 
@@ -171,10 +171,23 @@
 
         function normalizeDate(val) {
             if (!val) return localDate();
+            if (val instanceof Date && !isNaN(val.getTime())) return localDate(val);
             const s = String(val).trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (isoMatch) return isoMatch[1];
+
+            const months = {
+                jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+                jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+            };
+            const m = s.match(/[A-Za-z]{3}\s+(\d{1,2})\s+(\d{4})/);
+            if (m) {
+                const mon = months[m[1].toLowerCase()];
+                if (mon) return `${m[3]}-${mon}-${String(m[2]).padStart(2, "0")}`;
+            }
+
             const d = new Date(s);
-            return isNaN(d.getTime()) ? s.slice(0, 10) : localDate(d);
+            return isNaN(d.getTime()) ? localDate() : localDate(d);
         }
 
         function normalizeType(val) {
