@@ -150,8 +150,8 @@
     <div id="toast" class="toast"></div>
 
     <script>
-        const SHEET_URL = "https://script.google.com/macros/s/AKfycbwa7nORp0xyAFZ-8-eRktq9FIWaO7ilhMVPhiH83UG4pJUqT5MeD5dsjBoUmNHzd0ux6w/exec";
-        const STORAGE_KEY = "bimsara_stores_sync_v2";
+        const SHEET_URL = "https://script.google.com/macros/s/AKfycbzDCGClXBODAKGl0LNHbZR04q06uF6BJnZXEKwXDwKaXaBmDFc1u1qxG_HfInFd6YqxcA/exec";
+        const STORAGE_KEY = "bimsara_stores_sync_v3";
         const SALE_CATS = ["දෛනික විකුණුම්", "නය එකතු කිරීම්", "වෙනත් ආදායම්"];
         const EXPENSE_CATS = ["බඩු ගැනීම", "විදුලි බිල", "ප්‍රවාහන", "කඩේ කුලී", "වෙනත්"];
 
@@ -246,11 +246,11 @@
         async function pullFromSheet() {
             if (!SHEET_URL.startsWith("https://")) return toast("SHEET_URL දාන්න");
             try {
-                const res = await fetch(SHEET_URL);
+                const res = await fetch(SHEET_URL, { cache: "no-store" });
                 const remote = await res.json();
                 if (!Array.isArray(remote)) return;
                 const map = new Map(transactions.map(t => [String(t.id), { ...t, synced: true }]));
-                remote.forEach(r => map.set(String(r.id), { ...r, synced: true }));
+                remote.forEach(r => map.set(String(r.id), { ...r, amount: Number(r.amount) || 0, synced: true }));
                 transactions = Array.from(map.values());
                 saveLocal();
                 renderHome(); renderReports(); renderHistory();
@@ -264,8 +264,8 @@
             const td = localDate();
             document.getElementById("todayDateLabel").textContent = td;
             const todayRows = transactions.filter(t => t.date === td);
-            const s = todayRows.filter(t => t.type === "sale").reduce((a,b)=>a+b.amount,0);
-            const e = todayRows.filter(t => t.type === "expense").reduce((a,b)=>a+b.amount,0);
+            const s = todayRows.filter(t => t.type === "sale").reduce((a,b)=>a+Number(b.amount||0),0);
+            const e = todayRows.filter(t => t.type === "expense").reduce((a,b)=>a+Number(b.amount||0),0);
             document.getElementById("homeTodaySales").textContent = fmt(s);
             document.getElementById("homeTodayExpenses").textContent = fmt(e);
             document.getElementById("homeTodayProfit").textContent = fmt(s - e);
@@ -290,7 +290,7 @@
             } else {
                 const y0=now.getFullYear(); for (let y=y0-2; y<=y0; y++) buckets.push({label:String(y), m:t=>(t.date||"").startsWith(String(y)), s:0, e:0});
             }
-            transactions.forEach(t => { const b=buckets.find(x=>x.m(t)); if(b){ if(t.type==="sale") b.s+=t.amount; else b.e+=t.amount; } });
+            transactions.forEach(t => { const b=buckets.find(x=>x.m(t)); if(b){ const amt=Number(t.amount||0); if(t.type==="sale") b.s+=amt; else b.e+=amt; } });
             const ts = buckets.reduce((a,b)=>a+b.s,0), te = buckets.reduce((a,b)=>a+b.e,0);
             document.getElementById("repTotalSales").textContent = fmt(ts);
             document.getElementById("repTotalExpenses").textContent = fmt(te);
@@ -316,7 +316,7 @@
             document.getElementById("historyList").innerHTML = list.map(t => `
                 <div class="tx-item">
                     <div><strong>${t.note}</strong><div style="font-size:12px;color:#64748b">${t.date} · ${t.synced?"Synced":"Pending"}</div></div>
-                    <div class="tx-amount ${t.type}">${t.type==="sale"?"+":"-"}${fmt(t.amount)}</div>
+                    <div class="tx-amount ${t.type}">${t.type==="sale"?"+":"-"}${fmt(Number(t.amount||0))}</div>
                 </div>
             `).join("") || "<p style='color:#64748b'>සටහන් නැත</p>";
         }
